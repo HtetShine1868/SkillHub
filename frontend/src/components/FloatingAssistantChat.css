@@ -4,15 +4,15 @@
     bottom: 26px;
     right: 26px;
     z-index: 9999;
-    background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 50%, #06b6d4 100%);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-strong) 50%, var(--brand-strong) 100%);
+    border: 1px solid var(--border-strong);
     border-radius: 50px;
     padding: 12px 24px;
-    color: #ffffff;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--on-brand);
+    font-family: var(--sans);
     font-weight: 700;
     font-size: 0.92rem;
-    box-shadow: 0 10px 30px -5px rgba(124, 58, 237, 0.5), 0 0 20px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 10px 30px -5px color-mix(in srgb, var(--brand) 25%, transparent), 0 0 20px color-mix(in srgb, var(--brand) 15%, transparent);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -22,13 +22,13 @@
 
 .floating-assistant-fab:hover {
     transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 14px 36px -4px rgba(124, 58, 237, 0.65), 0 0 28px rgba(6, 182, 212, 0.4);
+    box-shadow: 0 14px 36px -4px color-mix(in srgb, var(--brand) 32%, transparent), 0 0 28px color-mix(in srgb, var(--brand) 20%, transparent);
 }
 
 .floating-assistant-fab.open {
-    background: #1e1b4b;
-    border-color: rgba(124, 58, 237, 0.5);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    background: var(--surface);
+    border-color: color-mix(in srgb, var(--brand) 50%, transparent);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow-ink) 18%, transparent);
 }
 
 .fab-icon-glow {
@@ -55,9 +55,9 @@
 .fab-pulse-dot {
     width: 8px;
     height: 8px;
-    background: #10b981;
+    background: var(--success);
     border-radius: 50%;
-    box-shadow: 0 0 8px #10b981;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--success) 50%, transparent);
     animation: fab-pulse 1.8s infinite;
 }
 
@@ -76,9 +76,9 @@
     height: 600px;
     max-height: calc(100vh - 120px);
     z-index: 9998;
-    background: rgba(11, 15, 29, 0.97);
-    border: 1px solid rgba(124, 58, 237, 0.35);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(124, 58, 237, 0.2);
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
+    box-shadow: 0 24px 60px color-mix(in srgb, var(--shadow-ink) 26%, transparent), 0 0 30px color-mix(in srgb, var(--brand) 10%, transparent);
     border-radius: 20px;
     display: flex;
     flex-direction: column;
@@ -104,17 +104,17 @@
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px;
-    background: rgba(22, 28, 55, 0.7);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
     gap: 8px;
 }
 
 .assistant-panel__tabs {
     display: flex;
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--surface-2);
     padding: 3px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
     gap: 4px;
     flex: 1;
 }
@@ -125,7 +125,7 @@
     border-radius: 8px;
     border: none;
     background: transparent;
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
@@ -138,34 +138,34 @@
 }
 
 .assistant-tab-btn:hover {
-    color: #f1f5f9;
+    color: var(--text-strong);
 }
 
 .assistant-tab-btn.active.ai {
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+    background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+    color: var(--on-brand);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 18%, transparent);
 }
 
 .assistant-tab-btn.active.inst {
-    background: linear-gradient(135deg, #0284c7, #2563eb);
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+    color: var(--on-brand);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--brand) 18%, transparent);
 }
 
 .inst-badge-online {
     font-size: 0.62rem;
     padding: 1px 5px;
     border-radius: 6px;
-    background: #10b981;
-    color: #ffffff;
+    background: var(--success);
+    color: var(--on-brand);
     font-weight: 800;
 }
 
 .assistant-panel__close {
     background: none;
     border: none;
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 1.1rem;
     cursor: pointer;
     padding: 6px 10px;
@@ -174,8 +174,8 @@
 }
 
 .assistant-panel__close:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
+    background: color-mix(in srgb, var(--text-strong) 8%, transparent);
+    color: var(--text-strong);
 }
 
 /* Panel Body */
@@ -192,8 +192,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px;
-    background: linear-gradient(90deg, rgba(2, 132, 199, 0.15), rgba(99, 102, 241, 0.15));
-    border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 15%, transparent), color-mix(in srgb, var(--brand) 15%, transparent));
+    border-bottom: 1px solid color-mix(in srgb, var(--brand) 20%, transparent);
     gap: 10px;
 }
 
@@ -215,20 +215,20 @@
 
 .connect-banner-text strong {
     font-size: 0.78rem;
-    color: #38bdf8;
+    color: var(--brand-text);
 }
 
 .connect-banner-text span {
     font-size: 0.72rem;
-    color: #94a3b8;
+    color: var(--text-muted);
 }
 
 .connect-instructor-btn {
     padding: 6px 12px;
     border-radius: 8px;
-    border: 1px solid rgba(56, 189, 248, 0.4);
-    background: linear-gradient(135deg, #0284c7, #2563eb);
-    color: #ffffff;
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+    color: var(--on-brand);
     font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
@@ -238,14 +238,14 @@
 
 .connect-instructor-btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 20%, transparent);
 }
 
 /* Instructor Topbar in Chat */
 .instructor-chat-topbar {
     padding: 10px 14px;
-    background: rgba(18, 24, 46, 0.85);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -261,8 +261,8 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #0284c7, #6366f1);
-    color: #fff;
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+    color: var(--on-brand);
     font-weight: 800;
     font-size: 0.95rem;
     display: flex;
@@ -292,8 +292,8 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #10b981;
-    border: 2px solid #0b0f1d;
+    background: var(--success);
+    border: 2px solid var(--border);
 }
 
 .inst-meta {
@@ -305,7 +305,7 @@
 .inst-name {
     font-size: 0.9rem;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--text-strong);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -316,25 +316,25 @@
     font-weight: 800;
     padding: 1px 6px;
     border-radius: 10px;
-    background: rgba(56, 189, 248, 0.15);
-    color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: color-mix(in srgb, var(--brand) 15%, transparent);
+    color: var(--brand-text);
+    border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
     text-transform: uppercase;
 }
 
 .inst-course-info {
     font-size: 0.75rem;
-    color: #94a3b8;
+    color: var(--text-muted);
     margin-top: 1px;
 }
 
 /* Mode Switcher Buttons */
 .inst-mode-tabs {
     display: flex;
-    background: rgba(0, 0, 0, 0.3);
+    background: var(--surface-2);
     padding: 3px;
     border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
     gap: 4px;
 }
 
@@ -344,7 +344,7 @@
     border-radius: 6px;
     border: none;
     background: transparent;
-    color: #94a3b8;
+    color: var(--text-muted);
     font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
@@ -352,12 +352,12 @@
 }
 
 .inst-mode-btn:hover {
-    color: #fff;
+    color: var(--text-strong);
 }
 
 .inst-mode-btn.active {
-    background: linear-gradient(135deg, #0284c7, #6366f1);
-    color: #ffffff;
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+    color: var(--on-brand);
 }
 
 /* Mode Info Notice */
@@ -365,19 +365,19 @@
     padding: 8px 14px;
     font-size: 0.76rem;
     line-height: 1.35;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--border);
 }
 
 .inst-mode-notice.course {
-    background: rgba(2, 132, 199, 0.1);
-    color: #7dd3fc;
-    border-left: 3px solid #0284c7;
+    background: color-mix(in srgb, var(--brand) 10%, transparent);
+    color: var(--brand-text);
+    border-left: 3px solid var(--brand);
 }
 
 .inst-mode-notice.general {
-    background: rgba(245, 158, 11, 0.1);
-    color: #fcd34d;
-    border-left: 3px solid #f59e0b;
+    background: color-mix(in srgb, var(--warning) 10%, transparent);
+    color: var(--warning-text);
+    border-left: 3px solid var(--warning);
 }
 
 /* Chat Stream Container */
@@ -388,7 +388,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: rgba(8, 11, 22, 0.4);
+    background: var(--surface-2);
 }
 
 /* AI Bubbles */
@@ -406,7 +406,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: #7c3aed;
+    background: var(--brand);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -424,15 +424,15 @@
 }
 
 .ai-chat-bubble.assistant {
-    background: rgba(124, 58, 237, 0.15);
-    border: 1px solid rgba(124, 58, 237, 0.25);
-    color: #e2e8f0;
+    background: color-mix(in srgb, var(--brand) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--brand) 25%, transparent);
+    color: var(--text);
     border-bottom-left-radius: 3px;
 }
 
 .ai-chat-bubble.user {
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
-    color: #ffffff;
+    background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+    color: var(--on-brand);
     border-bottom-right-radius: 3px;
 }
 
@@ -464,15 +464,15 @@
 }
 
 .inst-chat-bubble.theirs {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #f1f5f9;
+    background: color-mix(in srgb, var(--text-strong) 6%, transparent);
+    border: 1px solid var(--border);
+    color: var(--text-strong);
     border-bottom-left-radius: 3px;
 }
 
 .inst-chat-bubble.mine {
-    background: linear-gradient(135deg, #0284c7, #2563eb);
-    color: #ffffff;
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+    color: var(--on-brand);
     border-bottom-right-radius: 3px;
 }
 
@@ -493,7 +493,7 @@
     font-size: 0.6rem;
     padding: 1px 4px;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.2);
+    background: color-mix(in srgb, var(--text-strong) 16%, transparent);
     text-transform: uppercase;
     font-weight: 700;
 }
@@ -518,7 +518,7 @@
     justify-content: center;
     text-align: center;
     padding: 24px 12px;
-    color: #94a3b8;
+    color: var(--text-muted);
     margin: auto;
 }
 
@@ -528,7 +528,7 @@
 }
 
 .chat-empty-hint h4 {
-    color: #e2e8f0;
+    color: var(--text);
     margin: 0 0 4px;
     font-size: 0.92rem;
 }
@@ -551,7 +551,7 @@
 .typing-dot {
     width: 6px;
     height: 6px;
-    background: #a78bfa;
+    background: var(--brand-soft);
     border-radius: 50%;
     animation: typingAnim 1.4s infinite ease-in-out both;
 }
@@ -569,8 +569,8 @@
     display: flex;
     gap: 6px;
     padding: 8px 12px;
-    background: rgba(10, 14, 28, 0.7);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
     overflow-x: auto;
     scrollbar-width: none;
 }
@@ -580,9 +580,9 @@
 }
 
 .assistant-chip {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #cbd5e1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
     border-radius: 12px;
     padding: 4px 10px;
     font-size: 0.74rem;
@@ -593,9 +593,9 @@
 }
 
 .assistant-chip:hover:not(:disabled) {
-    background: rgba(124, 58, 237, 0.25);
-    border-color: #8b5cf6;
-    color: #ffffff;
+    background: color-mix(in srgb, var(--brand) 25%, transparent);
+    border-color: var(--brand);
+    color: var(--text-strong);
     transform: translateY(-1px);
 }
 
@@ -609,17 +609,17 @@
     display: flex;
     gap: 8px;
     padding: 10px 14px;
-    background: rgba(14, 18, 36, 0.95);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
 }
 
 .assistant-input {
     flex: 1;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 9px 12px;
-    color: #f8fafc;
+    color: var(--text-strong);
     font-size: 0.85rem;
     outline: none;
     font-family: inherit;
@@ -627,15 +627,15 @@
 }
 
 .assistant-input:focus {
-    border-color: #8b5cf6;
-    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--brand);
+    background: color-mix(in srgb, var(--text-strong) 6%, transparent);
 }
 
 .assistant-send-btn {
     padding: 0 16px;
     border-radius: 10px;
     border: none;
-    color: #ffffff;
+    color: var(--text-strong);
     font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
@@ -644,11 +644,11 @@
 }
 
 .assistant-send-btn.ai {
-    background: linear-gradient(135deg, #7c3aed, #4f46e5);
+    background: linear-gradient(135deg, var(--brand), var(--brand-strong));
 }
 
 .assistant-send-btn.inst {
-    background: linear-gradient(135deg, #0284c7, #2563eb);
+    background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
 }
 
 .assistant-send-btn:hover:not(:disabled) {

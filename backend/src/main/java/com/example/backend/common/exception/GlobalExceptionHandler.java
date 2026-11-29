@@ -13,6 +13,9 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final org.slf4j.Logger log =
+            org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(
             IllegalArgumentException.class
     )
@@ -93,6 +96,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> handleGeneral(
             Exception exception
     ) {
+        log.error("Unhandled request error", exception);
 
         return ResponseEntity
                 .status(

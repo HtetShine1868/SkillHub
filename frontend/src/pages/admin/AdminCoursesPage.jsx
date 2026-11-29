@@ -201,7 +201,7 @@ export default function AdminCoursesPage() {
                 <button
                     className={`admin-btn admin-btn--sm ${statusFilter === 'PENDING_APPROVAL' ? 'admin-btn--primary' : 'admin-btn--secondary'}`}
                     onClick={() => setStatusFilter('PENDING_APPROVAL')}
-                    style={pendingCount > 0 ? { border: '1px solid #fbbf24', color: '#fbbf24' } : {}}
+                    style={pendingCount > 0 ? { border: '1px solid var(--warning)', color: 'var(--warning-text)' } : {}}
                 >
                     ⏳ Pending Review ({pendingCount})
                 </button>
@@ -259,16 +259,16 @@ export default function AdminCoursesPage() {
                                         const isPending = cStatus === 'PENDING_APPROVAL'
                                         
                                         return (
-                                        <tr key={c.id} style={activeCourse?.id === c.id ? { background: 'rgba(167,139,250,0.06)' } : {}}>
+                                        <tr key={c.id} style={activeCourse?.id === c.id ? { background: 'color-mix(in srgb, var(--brand) 6%, transparent)' } : {}}>
                                             <td>
                                                 <button
-                                                    style={{ background: 'none', border: 'none', color: '#a78bfa', fontWeight: 600, cursor: 'pointer', padding: 0, textAlign: 'left', fontSize: 'inherit' }}
+                                                    style={{ background: 'none', border: 'none', color: 'var(--brand-text)', fontWeight: 600, cursor: 'pointer', padding: 0, textAlign: 'left', fontSize: 'inherit' }}
                                                     onClick={() => openLessons(c)}
                                                 >
                                                     {c.title}
                                                 </button>
                                                 {c.rejectionReason && (
-                                                    <div style={{ fontSize: '0.75rem', color: '#f87171', marginTop: '4px' }}>
+                                                    <div style={{ fontSize: '0.75rem', color: 'var(--danger-text)', marginTop: '4px' }}>
                                                         Reason: {c.rejectionReason}
                                                     </div>
                                                 )}
@@ -314,7 +314,7 @@ export default function AdminCoursesPage() {
                     <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                             <div>
-                                <h3 style={{ color: '#f0f2ff', fontSize: '1rem', margin: 0 }}>Lessons — <em style={{ color: '#a78bfa' }}>{activeCourse.title}</em></h3>
+                                <h3 style={{ color: 'var(--text-strong)', fontSize: '1rem', margin: 0 }}>Lessons — <em style={{ color: 'var(--brand-text)' }}>{activeCourse.title}</em></h3>
                             </div>
                             <div style={{ display: 'flex', gap: '0.5rem' }}>
                                 <button className="admin-btn admin-btn--sm admin-btn--primary" onClick={openCreateLesson}>+ Add Lesson</button>
@@ -451,8 +451,8 @@ export default function AdminCoursesPage() {
             {rejectModal && (
                 <div className="admin-modal-overlay" onClick={() => setRejectModal(false)}>
                     <div className="admin-modal" onClick={e => e.stopPropagation()}>
-                        <h2 style={{ color: '#f87171' }}>Reject Course Submission</h2>
-                        <p style={{ color: '#cbd5e1', fontSize: '0.9rem', marginBottom: '16px' }}>
+                        <h2 style={{ color: 'var(--danger-text)' }}>Reject Course Submission</h2>
+                        <p style={{ color: 'var(--text)', fontSize: '0.9rem', marginBottom: '16px' }}>
                             Provide constructive feedback to the instructor explaining what changes or additions are needed before this course can be approved.
                         </p>
                         <div className="admin-field">

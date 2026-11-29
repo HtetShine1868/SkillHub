@@ -3,17 +3,8 @@ import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { getCourseById, getLessons } from '../services/courseService'
 import { getMyEnrollments, enrollInCourse } from '../services/enrollmentService'
 import DualFloatingChat from '../components/DualFloatingChat'
+import StateMessage from '../components/StateMessage'
 import './CoursePage.css'
-
-const MOCK_LESSONS = [
-  { id:1, title:'Introduction & Setup',              lessonOrder:1, estimatedMinutes:15, content:'' },
-  { id:2, title:'Core Concepts',                     lessonOrder:2, estimatedMinutes:25, content:'' },
-  { id:3, title:'Hands-on Practice',                 lessonOrder:3, estimatedMinutes:30, content:'' },
-  { id:4, title:'Common Patterns & Best Practices',  lessonOrder:4, estimatedMinutes:20, content:'' },
-  { id:5, title:'Quiz & Knowledge Check',            lessonOrder:5, estimatedMinutes:10, content:'' },
-  { id:6, title:'Project: Apply Your Skills',        lessonOrder:6, estimatedMinutes:45, content:'' },
-  { id:7, title:'Final Assessment',                  lessonOrder:7, estimatedMinutes:20, content:'' },
-]
 
 const CoursePage = () => {
   const { id }      = useParams()
@@ -25,6 +16,7 @@ const CoursePage = () => {
   const [loading, setLoading]     = useState(true)
   const [isEnrolled, setIsEnrolled] = useState(false)
   const [enrolling, setEnrolling]   = useState(false)
+  const [enrollError, setEnrollError] = useState('')
 
   useEffect(() => {
     Promise.allSettled([
@@ -34,20 +26,19 @@ const CoursePage = () => {
     ])
       .then(([cr, lr, er]) => {
         setCourse(cr.status === 'fulfilled' && cr.value?.id ? cr.value : null)
-        setLessons(lr.status === 'fulfilled' && lr.value?.length ? lr.value : MOCK_LESSONS)
+        setLessons(lr.status === 'fulfilled' && Array.isArray(lr.value) ? lr.value : [])
         if (er.status === 'fulfilled' && Array.isArray(er.value)) {
           const enrolled = er.value.some(e => String(e.course?.id || e.courseId) === String(id))
           setIsEnrolled(enrolled)
         }
       })
-      .catch(() => setLessons(MOCK_LESSONS))
       .finally(() => setLoading(false))
   }, [id])
 
   const totalMinutes = lessons.reduce((s, l) => s + (l.estimatedMinutes || 0), 0)
   const totalHours   = Math.ceil(totalMinutes / 60)
 
-  const firstLessonId = (lessons && lessons.length > 0) ? (lessons[0].id || 1) : 1
+  const firstLessonId = [...lessons].sort((a, b) => (a.lessonOrder || 0) - (b.lessonOrder || 0))[0]?.id
 
   const handleCtaClick = async () => {
     if (!isEnrolled) {
@@ -55,29 +46,39 @@ const CoursePage = () => {
       try {
         await enrollInCourse(id)
         setIsEnrolled(true)
+        setEnrollError('')
       } catch {
-        setIsEnrolled(true)
+        setEnrollError('You could not be enrolled. Check your connection and try again.')
+        return
       } finally {
         setEnrolling(false)
       }
     }
-    navigate(`/courses/${id}/lessons/${firstLessonId}`)
+    if (firstLessonId) navigate(`/courses/${id}/lessons/${firstLessonId}`)
   }
 
   if (loading) return (
     <div className="cpage cpage--loading"><div className="cpage__spinner" /></div>
   )
 
-  const displayCourse = course || {
-    title: `Course #${id}`, category: 'Backend', difficulty: 'INTERMEDIATE',
-    durationHours: totalHours, rating: 4.7, enrollmentCount: 1200,
-    description: 'Master practical skills with step-by-step interactive lessons.'
+  if (!course) {
+    return (
+      <StateMessage
+        kind="error"
+        title="Course did not load"
+        action={<button type="button" className="btn btn--primary" onClick={() => navigate('/courses')}>Back to courses</button>}
+      >
+        It may have been removed, or the server could not be reached.
+      </StateMessage>
+    )
   }
 
+  const displayCourse = course
+
   const DIFF_COLOR = {
-    BEGINNER:     '#6ee7b7', INTERMEDIATE: '#fcd34d', ADVANCED: '#fca5a5'
+    BEGINNER:     'var(--success-text)', INTERMEDIATE: 'var(--warning-text)', ADVANCED: 'var(--danger-text)'
   }
-  const diffColor = DIFF_COLOR[(displayCourse.difficulty || '').toUpperCase().trim()] || '#fcd34d'
+  const diffColor = DIFF_COLOR[(displayCourse.difficulty || '').toUpperCase().trim()] || 'var(--warning-text)'
 
   return (
     <div className="cpage">
@@ -108,17 +109,19 @@ const CoursePage = () => {
             <div className="cpage__stats">
               <span>⏱ {displayCourse.durationHours || totalHours}h total</span>
               <span>📖 {lessons.length} lessons</span>
-              <span>⭐ {displayCourse.rating?.toFixed(1) || '4.7'}</span>
-              <span>👥 {displayCourse.enrollmentCount?.toLocaleString() || '1,200'} students</span>
+              <span>⭐ {displayCourse.rating ? displayCourse.rating.toFixed(1) : 'No ratings'}</span>
+              <span>👥 {(displayCourse.enrollmentCount || 0).toLocaleString()} students</span>
             </div>
             <button
               id="btn-start-course"
               className={`cpage__cta ${isEnrolled ? 'cpage__cta--enrolled' : ''}`}
               onClick={handleCtaClick}
-              disabled={enrolling}
+              disabled={enrolling || !firstLessonId}
             >
               {enrolling ? 'Enrolling…' : isEnrolled ? '🚀 Start Learning' : '✍️ Enroll in Course'}
             </button>
+            {!firstLessonId && <p className="notice">Lessons for this course are not published yet.</p>}
+            {enrollError && <p className="notice notice--danger" role="alert">{enrollError}</p>}
           </div>
         </div>
 
@@ -167,7 +170,8 @@ const CoursePage = () => {
               <button
                 id="btn-start-sidebar"
                 className="cpage__cta cpage__cta--full"
-                onClick={() => navigate(`/courses/${id}/lessons/${firstLessonId}`)}>
+                disabled={enrolling || !firstLessonId}
+                onClick={handleCtaClick}>
                 Start First Lesson →
               </button>
             </div>

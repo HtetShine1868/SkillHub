@@ -126,7 +126,7 @@ export default function AdminCareerSkillsPage() {
                 <>
                     {/* Add skill form */}
                     <div className="admin-table-wrap" style={{ marginBottom: '1.5rem', padding: '1.25rem' }}>
-                        <h3 style={{ color: '#f0f2ff', fontSize: '1rem', marginBottom: '1rem' }}>
+                        <h3 style={{ color: 'var(--text-strong)', fontSize: '1rem', marginBottom: '1rem' }}>
                             Add Skill to <em>{selectedCareerName}</em>
                         </h3>
                         <form onSubmit={handleAdd} style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'flex-end' }}>

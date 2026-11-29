@@ -51,45 +51,16 @@ export default function Register() {
 
     return (
         <AuthLayout
-            title="Create your account 🚀"
-            subtitle="Start your SkillHub journey today."
+            title="Create your account"
+            subtitle="It takes about a minute."
         >
 
-            {/* Account Type Selection */}
-            <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
-                <button
-                    type="button"
-                    style={{
-                        flex: 1,
-                        padding: '12px',
-                        borderRadius: '10px',
-                        border: role === 'ROLE_USER' ? '2px solid #7c3aed' : '1px solid rgba(255,255,255,0.1)',
-                        background: role === 'ROLE_USER' ? 'rgba(124, 58, 237, 0.15)' : 'rgba(255,255,255,0.03)',
-                        color: role === 'ROLE_USER' ? '#a78bfa' : '#cbd5e1',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        transition: 'all 0.2s'
-                    }}
-                    onClick={() => setRole('ROLE_USER')}
-                >
-                    🎓 Learner / Student
+            <div className="role-picker" role="group" aria-label="Account type">
+                <button type="button" aria-pressed={role === 'ROLE_USER'} onClick={() => setRole('ROLE_USER')}>
+                    Learner
                 </button>
-                <button
-                    type="button"
-                    style={{
-                        flex: 1,
-                        padding: '12px',
-                        borderRadius: '10px',
-                        border: role === 'ROLE_INSTRUCTOR' ? '2px solid #38bdf8' : '1px solid rgba(255,255,255,0.1)',
-                        background: role === 'ROLE_INSTRUCTOR' ? 'rgba(56, 189, 248, 0.15)' : 'rgba(255,255,255,0.03)',
-                        color: role === 'ROLE_INSTRUCTOR' ? '#38bdf8' : '#cbd5e1',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        transition: 'all 0.2s'
-                    }}
-                    onClick={() => setRole('ROLE_INSTRUCTOR')}
-                >
-                    👨‍🏫 Instructor
+                <button type="button" aria-pressed={role === 'ROLE_INSTRUCTOR'} onClick={() => setRole('ROLE_INSTRUCTOR')}>
+                    Instructor
                 </button>
             </div>
 
@@ -137,8 +108,8 @@ export default function Register() {
 
                 {/* Additional Instructor Fields */}
                 {role === 'ROLE_INSTRUCTOR' && (
-                    <div style={{ padding: '16px', background: 'rgba(56, 189, 248, 0.05)', border: '1px solid rgba(56, 189, 248, 0.2)', borderRadius: '12px', marginBottom: '16px' }}>
-                        <h4 style={{ margin: '0 0 12px', color: '#38bdf8', fontSize: '0.9rem' }}>Instructor Profile Details</h4>
+                    <div style={{ padding: '16px', background: 'color-mix(in srgb, var(--brand) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--brand) 20%, transparent)', borderRadius: '12px', marginBottom: '16px' }}>
+                        <h4 style={{ margin: '0 0 12px', color: 'var(--brand-text)', fontSize: '0.9rem' }}>Instructor Profile Details</h4>
                         
                         <AuthInput
                             label="Professional Title"
@@ -165,7 +136,7 @@ export default function Register() {
                         />
 
                         <div className="auth-input-group" style={{ marginBottom: '16px' }}>
-                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', color: '#cbd5e1' }}>Short Biography</label>
+                            <label style={{ display: 'block', marginBottom: '6px', fontSize: '0.85rem', color: 'var(--text)' }}>Short Biography</label>
                             <textarea
                                 value={bio}
                                 onChange={(e) => setBio(e.target.value)}
@@ -175,9 +146,9 @@ export default function Register() {
                                     width: '100%',
                                     padding: '10px 14px',
                                     borderRadius: '8px',
-                                    background: 'rgba(255, 255, 255, 0.05)',
-                                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                                    color: '#fff',
+                                    background: 'var(--surface)',
+                                    border: '1px solid var(--border)',
+                                    color: 'var(--text-strong)',
                                     fontSize: '0.9rem',
                                     fontFamily: 'inherit'
                                 }}
@@ -191,7 +162,7 @@ export default function Register() {
                     className="primary-button"
                     disabled={loading}
                 >
-                    {loading ? 'Creating account...' : `Create ${role === 'ROLE_INSTRUCTOR' ? 'Instructor' : 'Student'} Account`}
+                    {loading ? 'Creating account' : `Create ${role === 'ROLE_INSTRUCTOR' ? 'instructor' : 'learner'} account`}
                 </button>
 
             </form>

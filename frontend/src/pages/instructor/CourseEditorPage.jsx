@@ -258,7 +258,7 @@ export default function CourseEditorPage() {
   if (loading) {
     return (
       <div className="course-editor">
-        <div style={{ textAlign: 'center', padding: '100px', color: '#38bdf8' }}>
+        <div style={{ textAlign: 'center', padding: '100px', color: 'var(--brand-text)' }}>
           <p>⏳ Loading course details...</p>
         </div>
       </div>
@@ -273,8 +273,8 @@ export default function CourseEditorPage() {
           <button className="course-editor__back-btn" onClick={() => navigate('/instructor/dashboard')}>
             ← Back to Studio
           </button>
-          <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-            Status: <strong style={{ color: '#38bdf8' }}>{courseData.status || 'DRAFT'}</strong>
+          <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            Status: <strong style={{ color: 'var(--brand-text)' }}>{courseData.status || 'DRAFT'}</strong>
           </span>
         </div>
 
@@ -283,7 +283,7 @@ export default function CourseEditorPage() {
           <h1 className="course-editor__title">
             {isEditing ? `Edit: ${courseData.title || 'Course'}` : 'Create New Course'}
           </h1>
-          <p style={{ color: '#94a3b8', margin: 0 }}>
+          <p style={{ color: 'var(--text-muted)', margin: 0 }}>
             Follow the 5-step curriculum builder to prepare your course for Admin verification and publishing.
           </p>
         </div>
@@ -430,8 +430,8 @@ export default function CourseEditorPage() {
         {/* ── Tab 2: Skills Taught ── */}
         {activeTab === 'skills' && (
           <div className="course-editor__form-card">
-            <h3 style={{ margin: '0 0 8px', color: '#f8fafc' }}>Map to Global Skills</h3>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '20px' }}>
+            <h3 style={{ margin: '0 0 8px', color: 'var(--text-strong)' }}>Map to Global Skills</h3>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '20px' }}>
               Select existing global skills from the Skill Library that this course teaches. (Adhering to system rule: no duplicate skills created).
             </p>
 
@@ -457,7 +457,7 @@ export default function CourseEditorPage() {
         {activeTab === 'lessons' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, color: '#f8fafc' }}>Curriculum Lessons</h3>
+              <h3 style={{ margin: 0, color: 'var(--text-strong)' }}>Curriculum Lessons</h3>
               <button type="button" className="course-editor__add-btn" onClick={addLesson}>
                 + Add Lesson
               </button>
@@ -466,10 +466,10 @@ export default function CourseEditorPage() {
             {courseData.lessons.map((lesson, idx) => (
               <div key={lesson.id} className="course-editor__item-card">
                 <div className="course-editor__item-header">
-                  <span style={{ fontWeight: 700, color: '#38bdf8' }}>Lesson {idx + 1}</span>
+                  <span style={{ fontWeight: 700, color: 'var(--brand-text)' }}>Lesson {idx + 1}</span>
                   <button
                     type="button"
-                    style={{ background: 'transparent', border: 'none', color: '#f87171', cursor: 'pointer', fontSize: '0.85rem' }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--danger-text)', cursor: 'pointer', fontSize: '0.85rem' }}
                     onClick={() => removeLesson(idx)}
                   >
                     Remove 🗑️
@@ -517,7 +517,7 @@ export default function CourseEditorPage() {
         {activeTab === 'quizzes' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, color: '#f8fafc' }}>Interactive Quizzes</h3>
+              <h3 style={{ margin: 0, color: 'var(--text-strong)' }}>Interactive Quizzes</h3>
               <button type="button" className="course-editor__add-btn" onClick={addQuizQuestion}>
                 + Add Question
               </button>
@@ -526,10 +526,10 @@ export default function CourseEditorPage() {
             {courseData.quizzes.map((quiz, qIdx) => (
               <div key={quiz.id} className="course-editor__item-card">
                 <div className="course-editor__item-header">
-                  <span style={{ fontWeight: 700, color: '#fbbf24' }}>Question {qIdx + 1}</span>
+                  <span style={{ fontWeight: 700, color: 'var(--warning-text)' }}>Question {qIdx + 1}</span>
                   <button
                     type="button"
-                    style={{ background: 'transparent', border: 'none', color: '#f87171', cursor: 'pointer', fontSize: '0.85rem' }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--danger-text)', cursor: 'pointer', fontSize: '0.85rem' }}
                     onClick={() => removeQuiz(qIdx)}
                   >
                     Remove 🗑️
@@ -583,7 +583,7 @@ export default function CourseEditorPage() {
         {activeTab === 'assignments' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, color: '#f8fafc' }}>Hands-on Projects & Assignments</h3>
+              <h3 style={{ margin: 0, color: 'var(--text-strong)' }}>Hands-on Projects & Assignments</h3>
               <button type="button" className="course-editor__add-btn" onClick={addAssignment}>
                 + Add Project
               </button>
@@ -592,10 +592,10 @@ export default function CourseEditorPage() {
             {courseData.assignments.map((ass, aIdx) => (
               <div key={ass.id} className="course-editor__item-card">
                 <div className="course-editor__item-header">
-                  <span style={{ fontWeight: 700, color: '#34d399' }}>Project {aIdx + 1}</span>
+                  <span style={{ fontWeight: 700, color: 'var(--success-text)' }}>Project {aIdx + 1}</span>
                   <button
                     type="button"
-                    style={{ background: 'transparent', border: 'none', color: '#f87171', cursor: 'pointer', fontSize: '0.85rem' }}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--danger-text)', cursor: 'pointer', fontSize: '0.85rem' }}
                     onClick={() => removeAssignment(aIdx)}
                   >
                     Remove 🗑️

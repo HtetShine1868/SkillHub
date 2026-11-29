@@ -68,6 +68,9 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Let the error page report the original status (403, 500) instead of 401
+                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+
                         // Allow preflight OPTIONS requests
                         .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
 
@@ -92,8 +95,9 @@ public class SecurityConfig {
 
                         // Course Reviews
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/courses/*/reviews").authenticated()
-                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/courses/**").hasAnyRole("ADMIN", "INSTRUCTOR")
-                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/courses/**").hasAnyRole("ADMIN", "INSTRUCTOR")
+                        // Instructors write through /api/instructor, which checks ownership
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/courses/**").hasRole("ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/courses/**").hasRole("ADMIN")
                         .requestMatchers(org.springframework.http.HttpMethod.DELETE, "/api/courses/**").hasRole("ADMIN")
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/courses/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/careers/**").permitAll()
@@ -101,9 +105,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/discovery/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/assessments/**").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/assessments/**").authenticated()
-                        .requestMatchers("/api/ai/**").permitAll()
-                        .requestMatchers("/api/roadmap/**").permitAll()
-                        .requestMatchers("/api/enrollments/**").permitAll()
+                        // Personal data and paid-for AI calls need a signed-in user
+                        .requestMatchers("/api/ai/**", "/api/roadmap/**", "/api/enrollments/**").authenticated()
 
                         // Instructor endpoints
                         .requestMatchers("/api/instructor/**").hasAnyRole("INSTRUCTOR", "ADMIN")

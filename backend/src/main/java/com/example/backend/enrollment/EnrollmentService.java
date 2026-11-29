@@ -19,8 +19,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.example.backend.enrollment.dto.CourseProgressResponse;
-import com.example.backend.roadmap.RoadmapItem;
-import com.example.backend.roadmap.RoadmapItemRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +30,6 @@ public class EnrollmentService {
     private final LessonProgressRepository lessonProgressRepository;
     private final CertificateRepository certificateRepository;
     private final BadgeRepository badgeRepository;
-    private final RoadmapItemRepository roadmapItemRepository;
 
     @Transactional
     public Enrollment enroll(User user, Long courseId) {
@@ -240,9 +237,7 @@ public class EnrollmentService {
             enrollment.setCompletedAt(null);
         }
 
-        Enrollment saved = enrollmentRepository.save(enrollment);
-        syncRoadmapProgress(user, courseId, gate.progressPercentage());
-        return saved;
+        return enrollmentRepository.save(enrollment);
     }
 
     private void issueCertificateAndBadge(User user, Enrollment enrollment, Long courseId, double score) {
@@ -271,38 +266,6 @@ public class EnrollmentService {
         }
     }
 
-    private void syncRoadmapProgress(User user, Long courseId, int percent) {
-        try {
-            List<RoadmapItem> matches = roadmapItemRepository.findByUserIdAndCourseId(user.getId(), courseId);
-            Long careerId = matches.isEmpty() || matches.get(0).getCareer() == null
-                    ? null
-                    : matches.get(0).getCareer().getId();
-            List<RoadmapItem> userRoadmapItems = careerId == null
-                    ? roadmapItemRepository.findByUserIdOrderByOrderIndexAsc(user.getId())
-                    : roadmapItemRepository.findByUserIdAndCareerIdOrderByOrderIndexAsc(user.getId(), careerId);
-
-            boolean unlockedNext = false;
-            for (RoadmapItem ri : userRoadmapItems) {
-                if (ri.getCourse() != null && ri.getCourse().getId().equals(courseId)) {
-                    ri.setProgress(percent);
-                    if (percent >= 100) {
-                        ri.setStatus("COMPLETED");
-                        unlockedNext = true;
-                    } else {
-                        ri.setStatus("IN_PROGRESS");
-                    }
-                    roadmapItemRepository.save(ri);
-                } else if (unlockedNext && "LOCKED".equalsIgnoreCase(ri.getStatus())) {
-                    ri.setStatus("AVAILABLE");
-                    roadmapItemRepository.save(ri);
-                    unlockedNext = false;
-                }
-            }
-        } catch (Exception e) {
-            // Silently ignore roadmap sync error
-        }
-    }
-
     @Transactional
     public boolean submitCourseAssessment(User user, Long courseId, int score) {
         Enrollment enrollment = enrollmentRepository.findByUserIdAndCourseId(user.getId(), courseId)
@@ -320,7 +283,6 @@ public class EnrollmentService {
             enrollmentRepository.save(enrollment);
 
             issueCertificateAndBadge(user, enrollment, courseId, (double) score);
-            syncRoadmapProgress(user, courseId, 100);
             return true;
         }
         return false;

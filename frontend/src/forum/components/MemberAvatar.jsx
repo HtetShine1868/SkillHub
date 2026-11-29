@@ -2,12 +2,12 @@
 // Shows initials with a gradient background
 
 const COLORS = [
-  ['#FEF3C7', '#F6D365'],
-  ['#D1FAE5', '#6EE7B7'],
-  ['#DBEAFE', '#93C5FD'],
-  ['#FCE7F3', '#F9A8D4'],
-  ['#EDE9FE', '#C4B5FD'],
-  ['#FEE2E2', '#FCA5A5'],
+  ['var(--warning-text)', 'var(--warning-text)'],
+  ['var(--success-text)', 'var(--success-text)'],
+  ['var(--brand-text)', 'var(--brand-text)'],
+  ['var(--text-strong)', 'var(--highlight-text)'],
+  ['var(--text-strong)', 'var(--brand-text)'],
+  ['var(--text-strong)', 'var(--danger-text)'],
 ]
 
 function getColor(name) {

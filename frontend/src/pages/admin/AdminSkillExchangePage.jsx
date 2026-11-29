@@ -82,10 +82,10 @@ export default function AdminSkillExchangePage() {
             {/* Summary cards */}
             <div className="admin-stats-grid" style={{ marginBottom:'1.5rem' }}>
                 {[
-                    { label:'Total Projects', value: counts.ALL,         icon:'📋', color:'#a78bfa' },
-                    { label:'Open',           value: counts.OPEN || 0,   icon:'🟢', color:'#34d399' },
-                    { label:'In Progress',    value: counts.IN_PROGRESS || 0, icon:'🔄', color:'#38bdf8' },
-                    { label:'Flagged',        value: counts.FLAGGED || 0,icon:'🚩', color:'#f87171' },
+                    { label:'Total Projects', value: counts.ALL,         icon:'📋', color:'var(--brand-text)' },
+                    { label:'Open',           value: counts.OPEN || 0,   icon:'🟢', color:'var(--success-text)' },
+                    { label:'In Progress',    value: counts.IN_PROGRESS || 0, icon:'🔄', color:'var(--brand-text)' },
+                    { label:'Flagged',        value: counts.FLAGGED || 0,icon:'🚩', color:'var(--danger-text)' },
                 ].map(c => (
                     <div key={c.label} className="admin-stat-card">
                         <div className="admin-stat-icon">{c.icon}</div>
@@ -136,21 +136,21 @@ export default function AdminSkillExchangePage() {
                         </thead>
                         <tbody>
                             {filtered.map(p => (
-                                <tr key={p.id} style={p.status === 'FLAGGED' ? { background:'rgba(239,68,68,0.04)' } : {}}>
+                                <tr key={p.id} style={p.status === 'FLAGGED' ? { background:'color-mix(in srgb, var(--danger-text) 4%, transparent)' } : {}}>
                                     <td>
-                                        <div style={{ fontWeight:600, color:'#f0f2ff', maxWidth:200, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                                        <div style={{ fontWeight:600, color:'var(--text-strong)', maxWidth:200, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                                             {p.title}
                                         </div>
-                                        {p.status === 'FLAGGED' && <div style={{ fontSize:'0.75rem', color:'#f87171', marginTop:2 }}>⚠️ Flagged for review</div>}
+                                        {p.status === 'FLAGGED' && <div style={{ fontSize:'0.75rem', color:'var(--danger-text)', marginTop:2 }}>⚠️ Flagged for review</div>}
                                     </td>
                                     <td>
                                         <div style={{ fontWeight:500 }}>{p.ownerName}</div>
-                                        <div style={{ fontSize:'0.78rem', color:'rgba(255,255,255,0.45)' }}>{p.ownerEmail}</div>
+                                        <div style={{ fontSize:'0.78rem', color:'var(--text-subtle)' }}>{p.ownerEmail}</div>
                                     </td>
                                     <td style={{ fontSize:'0.82rem', maxWidth:160, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                                         {p.skillsOffered?.join(', ') || '—'}
                                     </td>
-                                    <td style={{ textAlign:'center', color:'#a78bfa', fontWeight:600 }}>
+                                    <td style={{ textAlign:'center', color:'var(--brand-text)', fontWeight:600 }}>
                                         {p.requestCount ?? 0}
                                     </td>
                                     <td>
@@ -158,7 +158,7 @@ export default function AdminSkillExchangePage() {
                                             {p.status?.replace('_',' ')}
                                         </span>
                                     </td>
-                                    <td style={{ fontSize:'0.82rem', color:'rgba(255,255,255,0.5)' }}>
+                                    <td style={{ fontSize:'0.82rem', color:'var(--text-subtle)' }}>
                                         {p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) : '—'}
                                     </td>
                                     <td>

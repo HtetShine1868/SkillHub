@@ -64,7 +64,7 @@ public class RoadmapItem {
 
     @PrePersist
     protected void onCreate() {
-        createdAt = LocalDateTime.now();
+        if (createdAt == null) createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
         if (progress == null) progress = 0;
     }

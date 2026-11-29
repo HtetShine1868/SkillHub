@@ -10,34 +10,20 @@ import com.example.backend.roadmap.dto.RoadmapSummary;
 import com.example.backend.skill.UserSkill;
 import com.example.backend.skill.UserSkillRepository;
 import com.example.backend.user.entity.User;
+import com.example.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class RoadmapService {
 
-    /**
-     * Foundation languages that can appear as parallel first-step choices
-     * on developer roadmaps (Java vs JavaScript vs Python).
-     */
-    private static final Map<String, String> STARTER_LANGUAGE_LABELS = Map.ofEntries(
-            Map.entry("java", "Java"),
-            Map.entry("spring boot", "Java"),
-            Map.entry("javascript", "JavaScript"),
-            Map.entry("typescript", "JavaScript"),
-            Map.entry("node.js & express", "JavaScript"),
-            Map.entry("python", "Python"),
-            Map.entry("fastapi", "Python"),
-            Map.entry("react native", "React Native"),
-            Map.entry("flutter", "Flutter")
-    );
+    private static final String TRACK_GROUP = "starter-language";
 
     private final RoadmapItemRepository roadmapItemRepository;
     private final CareerRepository careerRepository;
@@ -47,30 +33,193 @@ public class RoadmapService {
     private final CourseSkillRepository courseSkillRepository;
     private final CoursePrerequisiteRepository prerequisiteRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final UserRepository userRepository;
 
     /**
-     * Generates a personalized roadmap. A user may keep two career maps.
-     * A third career replaces the oldest map after the client confirms.
+     * Generates a personalised roadmap. A learner may keep two career maps;
+     * a third replaces the oldest one after the client confirms.
+     *
+     * @param track language or stack to follow; null keeps the learner's earlier choice
      */
     @Transactional
-    public RoadmapResponse generateRoadmap(User user, Long careerId, boolean confirmed) {
+    public RoadmapResponse generateRoadmap(User user, Long careerId, boolean confirmed, String track) {
+        Career career = requireCareer(careerId);
+        // Serialises concurrent requests from the same learner so a roadmap cannot be written twice.
+        userRepository.lockById(user.getId());
         prepareGenerationSlot(user, careerId, confirmed);
-        return buildRoadmap(user, careerId);
+        buildRoadmap(user, career, track);
+        return getRoadmap(user, careerId);
     }
 
-    @Transactional
-    public RoadmapResponse generateRoadmap(User user, Long careerId) {
-        return generateRoadmap(user, careerId, false);
-    }
-
+    @Transactional(readOnly = true)
     public List<RoadmapSummary> listRoadmaps(User user) {
         return summariesFor(user);
     }
 
+    @Transactional(readOnly = true)
+    public RoadmapResponse getRoadmap(User user, Long careerId) {
+        Career career = requireCareer(careerId);
+        List<RoadmapItem> items =
+                roadmapItemRepository.findByUserIdAndCareerIdOrderByOrderIndexAsc(user.getId(), careerId);
+
+        Map<Long, List<Long>> prerequisites = prerequisiteMap();
+        Progress progress = progressFor(user);
+        List<RoadmapStatus.Entry> entries = entriesFor(items);
+        Map<Long, RoadmapStatus.State> states =
+                RoadmapStatus.resolve(entries, prerequisites, progress.completed(), progress.started());
+
+        Map<Long, List<String>> skillNames = courseSkillRepository.findAll().stream()
+                .sorted(Comparator.comparing(cs -> cs.getSkill().getId()))
+                .collect(Collectors.groupingBy(cs -> cs.getCourse().getId(),
+                        Collectors.mapping(cs -> cs.getSkill().getName(), Collectors.toList())));
+        Map<Long, String> titles = items.stream().collect(Collectors.toMap(
+                i -> i.getCourse().getId(), i -> i.getCourse().getTitle(), (a, b) -> a));
+
+        List<RoadmapItemDto> dtos = items.stream().map(item -> {
+            Course course = item.getCourse();
+            RoadmapStatus.State state = states.get(course.getId());
+            String lockedReason = state.blockedBy() == null
+                    ? null
+                    : "Complete " + titles.get(state.blockedBy()) + " first.";
+            return new RoadmapItemDto(
+                    item.getId(),
+                    course.getId(),
+                    course.getTitle(),
+                    course.getDifficulty(),
+                    course.getDurationHours(),
+                    skillNames.getOrDefault(course.getId(), List.of()),
+                    item.getOrderIndex(),
+                    state.status(),
+                    state.progress(),
+                    item.getReason(),
+                    item.getChoiceGroup(),
+                    item.getChoiceLabel(),
+                    item.getRequirement() == null ? RoadmapPlanner.REQUIRED : item.getRequirement(),
+                    lockedReason,
+                    course.getDescription()
+            );
+        }).toList();
+
+        RoadmapItemDto next = dtos.stream()
+                .filter(d -> RoadmapPlanner.REQUIRED.equals(d.requirement()) && "IN_PROGRESS".equals(d.status()))
+                .findFirst()
+                .or(() -> dtos.stream()
+                        .filter(d -> RoadmapPlanner.REQUIRED.equals(d.requirement()) && "AVAILABLE".equals(d.status()))
+                        .findFirst())
+                .orElse(null);
+
+        Set<String> present = items.stream()
+                .map(RoadmapItem::getChoiceLabel)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        List<String> tracks = RoadmapPlanner.tracksFor(career.getName()).keySet().stream()
+                .filter(present::contains)
+                .toList();
+
+        List<String> uncovered = items.isEmpty() ? List.of() : careerSkillRepository.findByCareerId(careerId).stream()
+                .filter(need -> skillNames.values().stream().noneMatch(n -> n.contains(need.getSkill().getName())))
+                .map(need -> need.getSkill().getName())
+                .sorted()
+                .toList();
+
+        return new RoadmapResponse(
+                career.getId(),
+                career.getName(),
+                RoadmapStatus.overallProgress(entries, progress.completed()),
+                dtos,
+                next == null ? null : next.courseId(),
+                next == null ? null : next.courseTitle(),
+                tracks.size() < 2 ? null : storedTrack(items),
+                tracks.size() < 2 ? List.of() : tracks,
+                uncovered
+        );
+    }
+
+    private Career requireCareer(Long careerId) {
+        return careerRepository.findById(careerId)
+                .orElseThrow(() -> new IllegalArgumentException("Career not found"));
+    }
+
+    private void buildRoadmap(User user, Career career, String requestedTrack) {
+        List<RoadmapItem> previous = roadmapItemRepository
+                .findByUserIdAndCareerIdOrderByOrderIndexAsc(user.getId(), career.getId());
+        // Read what must survive the rebuild before the old rows are removed.
+        String track = requestedTrack != null && !requestedTrack.isBlank() ? requestedTrack : storedTrack(previous);
+        LocalDateTime createdAt = previous.stream()
+                .map(RoadmapItem::getCreatedAt)
+                .filter(Objects::nonNull)
+                .min(LocalDateTime::compareTo)
+                .orElse(null);
+
+        List<RoadmapPlanner.SkillNeed> needs = careerSkillRepository.findByCareerId(career.getId()).stream()
+                .filter(cs -> cs.getSkill() != null)
+                .map(cs -> new RoadmapPlanner.SkillNeed(
+                        cs.getSkill().getId(),
+                        cs.getSkill().getName(),
+                        cs.getRequiredLevel() == null ? 1 : cs.getRequiredLevel(),
+                        cs.getImportance() == null ? 0 : cs.getImportance()))
+                .toList();
+
+        Map<Long, Integer> levels = new HashMap<>();
+        for (UserSkill skill : userSkillRepository.findByUserId(user.getId())) {
+            levels.put(skill.getSkill().getId(), skill.getCurrentLevel());
+        }
+
+        Map<Long, List<RoadmapPlanner.Teaches>> teaches = courseSkillRepository.findAll().stream()
+                .collect(Collectors.groupingBy(cs -> cs.getCourse().getId(),
+                        Collectors.mapping(cs -> new RoadmapPlanner.Teaches(
+                                cs.getSkill().getId(),
+                                cs.getSkill().getName(),
+                                cs.getTargetLevel() == null ? 1 : cs.getTargetLevel()), Collectors.toList())));
+        Map<Long, List<Long>> prerequisites = prerequisiteMap();
+        Map<Long, Course> courses = courseRepository.findAll().stream()
+                .filter(RoadmapService::isPublished)
+                .collect(Collectors.toMap(Course::getId, c -> c));
+        List<RoadmapPlanner.CatalogCourse> catalog = courses.values().stream()
+                .map(c -> new RoadmapPlanner.CatalogCourse(
+                        c.getId(),
+                        c.getTitle(),
+                        c.getDifficulty(),
+                        teaches.getOrDefault(c.getId(), List.of()),
+                        prerequisites.getOrDefault(c.getId(), List.of())))
+                .toList();
+
+        Progress progress = progressFor(user);
+        RoadmapPlanner.Plan plan = RoadmapPlanner.plan(new RoadmapPlanner.Input(
+                career.getName(), needs, catalog, levels, progress.completed(), track));
+
+        List<RoadmapStatus.Entry> entries = plan.courses().stream()
+                .map(c -> new RoadmapStatus.Entry(c.courseId(), c.requirement()))
+                .toList();
+        Map<Long, RoadmapStatus.State> states =
+                RoadmapStatus.resolve(entries, prerequisites, progress.completed(), progress.started());
+
+        roadmapItemRepository.deleteByUserIdAndCareerId(user.getId(), career.getId());
+
+        List<RoadmapItem> items = new ArrayList<>();
+        int orderIndex = 1;
+        for (RoadmapPlanner.PlannedCourse planned : plan.courses()) {
+            RoadmapStatus.State state = states.get(planned.courseId());
+            items.add(RoadmapItem.builder()
+                    .user(user)
+                    .career(career)
+                    .course(courses.get(planned.courseId()))
+                    .orderIndex(orderIndex++)
+                    .status(state.status())
+                    .progress(state.progress())
+                    .reason(planned.reason())
+                    .requirement(planned.requirement())
+                    .choiceGroup(planned.track() == null ? null : TRACK_GROUP)
+                    .choiceLabel(planned.track())
+                    .createdAt(createdAt)
+                    .build());
+        }
+        roadmapItemRepository.saveAll(items);
+    }
+
     private void prepareGenerationSlot(User user, Long careerId, boolean confirmed) {
         List<RoadmapSummary> existing = summariesFor(user);
-        boolean alreadyHasCareer = existing.stream().anyMatch(s -> s.careerId().equals(careerId));
-        if (alreadyHasCareer) {
+        if (existing.stream().anyMatch(s -> s.careerId().equals(careerId))) {
             return;
         }
 
@@ -99,581 +248,86 @@ public class RoadmapService {
         }
     }
 
+    /** One summary per career, oldest first. */
     private List<RoadmapSummary> summariesFor(User user) {
-        List<RoadmapItem> items = roadmapItemRepository.findByUserId(user.getId());
-        Map<Long, List<RoadmapItem>> byCareer = new LinkedHashMap<>();
-        for (RoadmapItem item : items) {
-            if (item.getCareer() == null) {
-                continue;
-            }
-            byCareer.computeIfAbsent(item.getCareer().getId(), k -> new ArrayList<>()).add(item);
+        Map<Long, List<RoadmapItem>> byCareer = roadmapItemRepository.findByUserId(user.getId()).stream()
+                .filter(item -> item.getCareer() != null)
+                .collect(Collectors.groupingBy(item -> item.getCareer().getId(), TreeMap::new, Collectors.toList()));
+        if (byCareer.isEmpty()) {
+            return List.of();
         }
+        Progress progress = progressFor(user);
 
         List<RoadmapSummary> summaries = new ArrayList<>();
-        for (Map.Entry<Long, List<RoadmapItem>> entry : byCareer.entrySet()) {
-            List<RoadmapItem> group = entry.getValue();
-            group.sort(Comparator.comparing(RoadmapItem::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder())));
-            int total = group.size();
-            int done = (int) group.stream().filter(ri ->
-                    "COMPLETED".equalsIgnoreCase(ri.getStatus())
-                            || (ri.getProgress() != null && ri.getProgress() >= 100)
-            ).count();
-            LocalDateTime created = group.stream()
+        byCareer.forEach((careerId, items) -> {
+            List<RoadmapStatus.Entry> entries = entriesFor(items);
+            int total = (int) entries.stream().filter(RoadmapStatus::isRequired).count();
+            int done = (int) entries.stream()
+                    .filter(e -> RoadmapStatus.isRequired(e) && progress.completed().contains(e.courseId()))
+                    .count();
+            LocalDateTime created = items.stream()
                     .map(RoadmapItem::getCreatedAt)
                     .filter(Objects::nonNull)
                     .min(LocalDateTime::compareTo)
                     .orElse(null);
-            String name = group.get(0).getCareer().getName();
-            int progress = total == 0 ? 0 : (done * 100) / total;
             summaries.add(new RoadmapSummary(
-                    entry.getKey(),
-                    name,
-                    progress,
+                    careerId,
+                    items.get(0).getCareer().getName(),
+                    RoadmapStatus.overallProgress(entries, progress.completed()),
                     done,
                     total,
-                    total > 0 && done >= total,
+                    done >= total,
                     created
             ));
-        }
+        });
         summaries.sort(Comparator.comparing(RoadmapSummary::createdAt, Comparator.nullsLast(Comparator.naturalOrder())));
         return summaries;
     }
 
-    private RoadmapResponse buildRoadmap(User user, Long careerId) {
-        Career career = careerRepository.findById(careerId)
+    private record Progress(Set<Long> completed, Map<Long, Integer> started) {}
+
+    private Progress progressFor(User user) {
+        Set<Long> completed = new HashSet<>();
+        Map<Long, Integer> started = new HashMap<>();
+        for (Enrollment enrollment : enrollmentRepository.findByUserId(user.getId())) {
+            if (enrollment.getCourse() == null) {
+                continue;
+            }
+            Long courseId = enrollment.getCourse().getId();
+            if (Boolean.TRUE.equals(enrollment.getCompleted())) {
+                completed.add(courseId);
+            } else if (enrollment.getProgressPercentage() != null && enrollment.getProgressPercentage() > 0) {
+                started.put(courseId, Math.min(99, enrollment.getProgressPercentage()));
+            }
+        }
+        return new Progress(completed, started);
+    }
+
+    private Map<Long, List<Long>> prerequisiteMap() {
+        return prerequisiteRepository.findAll().stream()
+                .collect(Collectors.groupingBy(p -> p.getCourse().getId(),
+                        Collectors.mapping(p -> p.getRequiredCourse().getId(), Collectors.toList())));
+    }
+
+    private static List<RoadmapStatus.Entry> entriesFor(List<RoadmapItem> items) {
+        return items.stream()
+                .map(i -> new RoadmapStatus.Entry(i.getCourse().getId(), i.getRequirement()))
+                .toList();
+    }
+
+    /** The track the learner is following, read back from a saved roadmap. */
+    private static String storedTrack(List<RoadmapItem> items) {
+        return items.stream()
+                .filter(i -> i.getChoiceLabel() != null && !RoadmapPlanner.CHOICE.equals(i.getRequirement()))
+                .map(RoadmapItem::getChoiceLabel)
+                .findFirst()
                 .orElse(null);
-        if (career == null) {
-            return new RoadmapResponse(careerId, "Unknown Career", 0, new java.util.ArrayList<>());
-        }
-
-        // Step 1: Fetch user's current skills
-        List<UserSkill> userSkills = userSkillRepository.findByUserId(user.getId());
-        Map<Long, Integer> userSkillLevels = new HashMap<>();
-        for (UserSkill us : userSkills) {
-            userSkillLevels.put(us.getSkill().getId(), us.getCurrentLevel());
-        }
-
-        // Step 2: Fetch required career skills
-        List<CareerSkill> careerSkills = careerSkillRepository.findByCareerId(careerId);
-        Map<Long, CareerSkill> requiredSkills = new HashMap<>();
-        Map<Long, Double> skillImportance = new HashMap<>();
-        for (CareerSkill cs : careerSkills) {
-            Long skillId = cs.getSkill().getId();
-            requiredSkills.put(skillId, cs);
-            skillImportance.put(skillId, cs.getImportance());
-        }
-
-        // Step 3: Identify skill gaps
-        Map<Long, Integer> gaps = new HashMap<>();
-        for (CareerSkill cs : careerSkills) {
-            Long skillId = cs.getSkill().getId();
-            int current = userSkillLevels.getOrDefault(skillId, 0);
-            int required = cs.getRequiredLevel();
-            int gap = required - current;
-            if (gap > 0) {
-                gaps.put(skillId, gap);
-            }
-        }
-
-        List<Enrollment> userEnrollments = enrollmentRepository.findByUserId(user.getId());
-        Set<Long> completedCourseIds = new HashSet<>();
-        for (Enrollment e : userEnrollments) {
-            if (e.getCourse() != null && Boolean.TRUE.equals(e.getCompleted())) {
-                completedCourseIds.add(e.getCourse().getId());
-            }
-        }
-
-        List<Course> allCourses = courseRepository.findAll();
-        Map<Long, Boolean> requiredByCourse = new LinkedHashMap<>();
-        Map<Long, String> courseReasons = new HashMap<>();
-        List<Course> careerCourses = pickAllCareerCourses(
-                careerSkills,
-                allCourses,
-                gaps,
-                userSkillLevels,
-                requiredSkills,
-                completedCourseIds,
-                requiredByCourse,
-                courseReasons
-        );
-
-        Map<Long, String> choiceLabels = new HashMap<>();
-        applyLanguageChoices(career.getName(), careerCourses, requiredByCourse, courseReasons, choiceLabels);
-
-        List<Course> requiredCourses = careerCourses.stream()
-                .filter(c -> "REQUIRED".equals(requirementOf(c.getId(), requiredByCourse, choiceLabels)))
-                .toList();
-        List<Course> choiceCourses = careerCourses.stream()
-                .filter(c -> "CHOICE".equals(requirementOf(c.getId(), requiredByCourse, choiceLabels)))
-                .toList();
-        List<Course> alreadyCourses = careerCourses.stream()
-                .filter(c -> "ALREADY_HAVE".equals(requirementOf(c.getId(), requiredByCourse, choiceLabels)))
-                .toList();
-
-        List<Course> orderedRequired = sortCoursesByPrerequisites(new ArrayList<>(requiredCourses));
-        List<Course> orderedCourses = new ArrayList<>(choiceCourses);
-        orderedCourses.addAll(orderedRequired);
-        orderedCourses.addAll(alreadyCourses);
-
-        roadmapItemRepository.deleteByUserIdAndCareerId(user.getId(), careerId);
-
-        List<RoadmapItem> newRoadmapItems = new ArrayList<>();
-        int orderIndex = 1;
-        Set<Long> addedCourseIds = new HashSet<>();
-        Set<Long> requiredIds = new HashSet<>();
-        for (Course c : orderedRequired) {
-            requiredIds.add(c.getId());
-        }
-
-        for (Course course : orderedCourses) {
-            if (!addedCourseIds.add(course.getId())) {
-                continue;
-            }
-
-            String requirement = requirementOf(course.getId(), requiredByCourse, choiceLabels);
-            boolean needed = "REQUIRED".equals(requirement);
-            boolean courseDone = completedCourseIds.contains(course.getId());
-            String choiceLabel = choiceLabels.get(course.getId());
-            String choiceGroup = choiceLabel != null ? "starter-language" : null;
-
-            boolean isLocked = false;
-            String lockedReason = null;
-            if (needed && !courseDone) {
-                for (CoursePrerequisite prereq : prerequisiteRepository.findByCourseId(course.getId())) {
-                    Long prereqCourseId = prereq.getRequiredCourse().getId();
-                    if (!requiredIds.contains(prereqCourseId)) {
-                        continue;
-                    }
-                    if (!completedCourseIds.contains(prereqCourseId)) {
-                        isLocked = true;
-                        lockedReason = "Complete " + prereq.getRequiredCourse().getTitle() + " first.";
-                        break;
-                    }
-                }
-            }
-
-            String status = courseDone ? "COMPLETED" : (isLocked ? "LOCKED" : "AVAILABLE");
-            String reason = isLocked
-                    ? lockedReason
-                    : courseReasons.getOrDefault(course.getId(),
-                    "CHOICE".equals(requirement)
-                            ? "Optional language track — pick " + (choiceLabel == null ? "one stack" : choiceLabel) + " if you want this backend."
-                            : needed ? "Required for your skill gap." : "You already cover this skill.");
-
-            if (!courseDone && !isLocked && needed) {
-                Optional<Enrollment> enrollment = enrollmentRepository.findByUserIdAndCourseId(user.getId(), course.getId());
-                if (enrollment.isPresent() && !Boolean.TRUE.equals(enrollment.get().getCompleted())) {
-                    status = "IN_PROGRESS";
-                }
-            }
-
-            newRoadmapItems.add(RoadmapItem.builder()
-                    .user(user)
-                    .career(career)
-                    .course(course)
-                    .orderIndex(orderIndex++)
-                    .status(status)
-                    .progress(courseDone ? 100 : 0)
-                    .reason(reason)
-                    .requirement(requirement)
-                    .choiceGroup(choiceGroup)
-                    .choiceLabel(choiceLabel)
-                    .build());
-        }
-
-        roadmapItemRepository.saveAll(newRoadmapItems);
-
-        return getRoadmap(user, careerId);
     }
 
-    public RoadmapResponse getRoadmap(User user, Long careerId) {
-        Career career = careerRepository.findById(careerId).orElse(null);
-        if (career == null) {
-            return new RoadmapResponse(careerId, "Unknown Career", 0, new java.util.ArrayList<>());
-        }
-
-        List<RoadmapItem> items = roadmapItemRepository.findByUserIdAndCareerIdOrderByOrderIndexAsc(user.getId(), careerId);
-
-        // Fetch user's enrollments to sync live completion status
-        List<Enrollment> userEnrollments = enrollmentRepository.findByUserId(user.getId());
-        Map<Long, Enrollment> enrollMap = new HashMap<>();
-        for (Enrollment e : userEnrollments) {
-            if (e.getCourse() != null) {
-                enrollMap.put(e.getCourse().getId(), e);
-            }
-        }
-
-        int completed = 0;
-        boolean updatedAny = false;
-        for (RoadmapItem item : items) {
-            Long cId = item.getCourse().getId();
-            Enrollment e = enrollMap.get(cId);
-            if (e != null) {
-                boolean isDone = (e.getCompleted() != null && e.getCompleted())
-                        || (e.getProgressPercentage() != null && e.getProgressPercentage() >= 100);
-                if (isDone && !"COMPLETED".equalsIgnoreCase(item.getStatus())) {
-                    item.setStatus("COMPLETED");
-                    item.setProgress(100);
-                    updatedAny = true;
-                } else if (!isDone && e.getProgressPercentage() != null && e.getProgressPercentage() > 0) {
-                    item.setProgress(e.getProgressPercentage());
-                    if (!"IN_PROGRESS".equalsIgnoreCase(item.getStatus())) {
-                        item.setStatus("IN_PROGRESS");
-                        updatedAny = true;
-                    }
-                }
-            }
-
-            if ("COMPLETED".equalsIgnoreCase(item.getStatus()) || (item.getProgress() != null && item.getProgress() >= 100)) {
-                completed++;
-            }
-        }
-
-        if (updatedAny) {
-            roadmapItemRepository.saveAll(items);
-        }
-
-        int progress = items.isEmpty() ? 0 : (completed * 100) / items.size();
-
-        long starterCount = items.stream()
-                .filter(ri -> starterLanguageLabel(ri.getCourse()) != null)
-                .count();
-
-        List<RoadmapItemDto> dtos = items.stream().map(ri -> {
-            List<String> skills = courseSkillRepository.findByCourseId(ri.getCourse().getId()).stream()
-                    .map(cs -> cs.getSkill().getName())
-                    .toList();
-            String choiceLabel = ri.getChoiceLabel() != null ? ri.getChoiceLabel() : starterLanguageLabel(ri.getCourse());
-            String choiceGroup = ri.getChoiceGroup() != null
-                    ? ri.getChoiceGroup()
-                    : (choiceLabel != null && starterCount >= 2 ? "starter-language" : null);
-
-            String requirement = ri.getRequirement() == null ? "REQUIRED" : ri.getRequirement();
-            return new RoadmapItemDto(
-                    ri.getId(),
-                    ri.getCourse().getId(),
-                    ri.getCourse().getTitle(),
-                    ri.getCourse().getDifficulty(),
-                    ri.getCourse().getDurationHours(),
-                    skills,
-                    ri.getOrderIndex(),
-                    ri.getStatus(),
-                    ri.getProgress(),
-                    ri.getReason(),
-                    choiceGroup,
-                    choiceLabel,
-                    requirement
-            );
-        }).toList();
-
-        Long nextCourseId = null;
-        String nextCourseTitle = null;
-        for (RoadmapItemDto dto : dtos) {
-            boolean alreadyHave = "ALREADY_HAVE".equalsIgnoreCase(dto.requirement());
-            boolean choice = "CHOICE".equalsIgnoreCase(dto.requirement());
-            if (!alreadyHave && !choice
-                    && !"COMPLETED".equalsIgnoreCase(dto.status())
-                    && !"LOCKED".equalsIgnoreCase(dto.status())) {
-                nextCourseId = dto.courseId();
-                nextCourseTitle = dto.courseTitle();
-                break;
-            }
-        }
-
-        return new RoadmapResponse(career.getId(), career.getName(), progress, dtos, nextCourseId, nextCourseTitle);
-    }
-
-    /**
-     * One best course per career skill so the full path is visible.
-     * Courses the learner already covers are kept and marked ALREADY_HAVE.
-     */
-    private List<Course> pickAllCareerCourses(
-            List<CareerSkill> careerSkills,
-            List<Course> allCourses,
-            Map<Long, Integer> gaps,
-            Map<Long, Integer> userSkillLevels,
-            Map<Long, CareerSkill> requiredSkills,
-            Set<Long> completedCourseIds,
-            Map<Long, Boolean> requiredByCourse,
-            Map<Long, String> courseReasons
-    ) {
-        List<Course> selected = new ArrayList<>();
-        Set<Long> added = new HashSet<>();
-
-        List<CareerSkill> orderedSkills = new ArrayList<>(careerSkills);
-        orderedSkills.sort((a, b) -> Double.compare(
-                b.getImportance() == null ? 0 : b.getImportance(),
-                a.getImportance() == null ? 0 : a.getImportance()
-        ));
-
-        for (CareerSkill careerSkill : orderedSkills) {
-            if (careerSkill.getSkill() == null) {
-                continue;
-            }
-            Long skillId = careerSkill.getSkill().getId();
-            Course best = bestCourseForSkill(skillId, allCourses, added);
-            if (best == null || !added.add(best.getId())) {
-                continue;
-            }
-            selected.add(best);
-            boolean needed = courseIsRequired(best, gaps, userSkillLevels, requiredSkills, completedCourseIds);
-            requiredByCourse.put(best.getId(), needed);
-            String skillName = careerSkill.getSkill().getName();
-            courseReasons.put(best.getId(), needed
-                    ? "Required: close your gap in " + skillName + "."
-                    : "Already covered: your " + skillName + " level meets this career.");
-        }
-        return selected;
-    }
-
-    private Course bestCourseForSkill(Long skillId, List<Course> allCourses, Set<Long> alreadyPicked) {
-        Course best = null;
-        double bestScore = -1;
-        for (Course course : allCourses) {
-            if (alreadyPicked.contains(course.getId()) || Boolean.FALSE.equals(course.getPublished())) {
-                continue;
-            }
-            for (CourseSkill cs : courseSkillRepository.findByCourseId(course.getId())) {
-                if (cs.getSkill() == null || !cs.getSkill().getId().equals(skillId)) {
-                    continue;
-                }
-                double score = (cs.getTargetLevel() == null ? 1 : cs.getTargetLevel()) * 10
-                        + (course.getRating() == null ? 0 : course.getRating())
-                        + Math.log1p(course.getEnrollmentCount() == null ? 0 : course.getEnrollmentCount());
-                if (score > bestScore) {
-                    best = course;
-                    bestScore = score;
-                }
-            }
-        }
-        return best;
-    }
-
-    private boolean courseIsRequired(
-            Course course,
-            Map<Long, Integer> gaps,
-            Map<Long, Integer> userSkillLevels,
-            Map<Long, CareerSkill> requiredSkills,
-            Set<Long> completedCourseIds
-    ) {
-        if (completedCourseIds.contains(course.getId())) {
+    private static boolean isPublished(Course course) {
+        if (Boolean.FALSE.equals(course.getPublished())) {
             return false;
         }
-        for (CourseSkill cs : courseSkillRepository.findByCourseId(course.getId())) {
-            if (cs.getSkill() == null) {
-                continue;
-            }
-            Long skillId = cs.getSkill().getId();
-            if (!requiredSkills.containsKey(skillId)) {
-                continue;
-            }
-            int current = userSkillLevels.getOrDefault(skillId, 0);
-            int required = requiredSkills.get(skillId).getRequiredLevel();
-            if (current < required || gaps.containsKey(skillId)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Helper to topologically sort courses according to prerequisite relationships.
-     */
-    private List<Course> sortCoursesByPrerequisites(List<Course> courses) {
-        Map<Long, Course> courseMap = new HashMap<>();
-        for (Course c : courses) {
-            courseMap.put(c.getId(), c);
-        }
-
-        // Adjacency list: prereq -> dependent courses
-        Map<Long, List<Long>> adj = new HashMap<>();
-        Map<Long, Integer> inDegree = new HashMap<>();
-
-        for (Course c : courses) {
-            inDegree.put(c.getId(), 0);
-            adj.put(c.getId(), new ArrayList<>());
-        }
-
-        for (Course c : courses) {
-            List<CoursePrerequisite> prereqs = prerequisiteRepository.findByCourseId(c.getId());
-            for (CoursePrerequisite prereq : prereqs) {
-                Long parentId = prereq.getRequiredCourse().getId();
-                if (courseMap.containsKey(parentId)) {
-                    adj.get(parentId).add(c.getId());
-                    inDegree.put(c.getId(), inDegree.get(c.getId()) + 1);
-                }
-            }
-        }
-
-        Queue<Long> queue = new LinkedList<>();
-        for (Course c : courses) {
-            if (inDegree.get(c.getId()) == 0) {
-                queue.add(c.getId());
-            }
-        }
-
-        List<Course> sorted = new ArrayList<>();
-        while (!queue.isEmpty()) {
-            Long currId = queue.poll();
-            sorted.add(courseMap.get(currId));
-
-            for (Long neighborId : adj.get(currId)) {
-                inDegree.put(neighborId, inDegree.get(neighborId) - 1);
-                if (inDegree.get(neighborId) == 0) {
-                    queue.add(neighborId);
-                }
-            }
-        }
-
-        // Add any remaining (in case of cycles or errors, though Kahn's algorithm covers it)
-        if (sorted.size() < courses.size()) {
-            for (Course c : courses) {
-                if (!sorted.contains(c)) {
-                    sorted.add(c);
-                }
-            }
-        }
-
-        return sorted;
-    }
-
-    private String requirementOf(Long courseId, Map<Long, Boolean> requiredByCourse, Map<Long, String> choiceLabels) {
-        if (choiceLabels.containsKey(courseId)) {
-            return Boolean.TRUE.equals(requiredByCourse.get(courseId)) ? "CHOICE" : "ALREADY_HAVE";
-        }
-        return Boolean.TRUE.equals(requiredByCourse.get(courseId)) ? "REQUIRED" : "ALREADY_HAVE";
-    }
-
-    private Set<String> languageChoicesForCareer(String careerName) {
-        String name = careerName == null ? "" : careerName.toLowerCase();
-        if (name.contains("full stack") || name.contains("backend")) {
-            return new LinkedHashSet<>(List.of("Java", "JavaScript", "Python"));
-        }
-        if (name.contains("mobile")) {
-            return new LinkedHashSet<>(List.of("React Native", "Flutter"));
-        }
-        return Set.of();
-    }
-
-    private void applyLanguageChoices(
-            String careerName,
-            List<Course> careerCourses,
-            Map<Long, Boolean> requiredByCourse,
-            Map<Long, String> courseReasons,
-            Map<Long, String> choiceLabels
-    ) {
-        Set<String> wanted = languageChoicesForCareer(careerName);
-        if (wanted.size() < 2) {
-            return;
-        }
-
-        Set<Long> present = new HashSet<>();
-        for (Course course : careerCourses) {
-            present.add(course.getId());
-            String label = starterLanguageLabel(course);
-            if (label != null && wanted.contains(label)) {
-                choiceLabels.put(course.getId(), label);
-                courseReasons.putIfAbsent(course.getId(),
-                        "Choose this " + label + " track — you do not have to learn every language.");
-            }
-        }
-
-        for (String label : wanted) {
-            boolean hasLabel = choiceLabels.values().stream().anyMatch(label::equals);
-            if (hasLabel) {
-                continue;
-            }
-            Course extra = findStarterCourse(label, present);
-            if (extra == null) {
-                continue;
-            }
-            careerCourses.add(extra);
-            present.add(extra.getId());
-            requiredByCourse.putIfAbsent(extra.getId(), true);
-            choiceLabels.put(extra.getId(), label);
-            courseReasons.put(extra.getId(),
-                    "Choose this " + label + " track — you do not have to learn every language.");
-        }
-    }
-
-    private Course findStarterCourse(String label, Set<Long> already) {
-        Course best = null;
-        double bestScore = -1;
-        for (Course course : courseRepository.findAll()) {
-            if (already.contains(course.getId()) || Boolean.FALSE.equals(course.getPublished())) {
-                continue;
-            }
-            if (!label.equals(starterLanguageLabel(course))) {
-                continue;
-            }
-            double score = (course.getRating() == null ? 0 : course.getRating());
-            if (score > bestScore) {
-                best = course;
-                bestScore = score;
-            }
-        }
-        return best;
-    }
-
-    private Set<String> wantedStarterLabels(List<CareerSkill> careerSkills, String careerName) {
-        Set<String> labels = new HashSet<>();
-        for (CareerSkill cs : careerSkills) {
-            if (cs.getSkill() == null) {
-                continue;
-            }
-            String label = STARTER_LANGUAGE_LABELS.get(cs.getSkill().getName().toLowerCase());
-            if (label != null) {
-                labels.add(label);
-            }
-        }
-        String name = careerName == null ? "" : careerName.toLowerCase();
-        if (labels.contains("Java") || name.contains("full stack")) {
-            labels.add("Java");
-            labels.add("JavaScript");
-        }
-        return labels;
-    }
-
-    private String starterLanguageLabel(Course course) {
-        if (course == null) {
-            return null;
-        }
-        for (CourseSkill cs : courseSkillRepository.findByCourseId(course.getId())) {
-            if (cs.getSkill() == null) {
-                continue;
-            }
-            String skillName = cs.getSkill().getName().toLowerCase();
-            if ("typescript".equals(skillName) || "css & tailwind".equals(skillName)) {
-                continue;
-            }
-            String label = STARTER_LANGUAGE_LABELS.get(skillName);
-            if (label != null) {
-                return label;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * When two or more language-foundation courses exist, put them first so the
-     * roadmap can start with a "pick a language" fork instead of a single track.
-     */
-    private List<Course> promoteStarterLanguageChoices(List<Course> orderedCourses) {
-        List<Course> starters = new ArrayList<>();
-        List<Course> rest = new ArrayList<>();
-        for (Course course : orderedCourses) {
-            if (starterLanguageLabel(course) != null) {
-                starters.add(course);
-            } else {
-                rest.add(course);
-            }
-        }
-        if (starters.size() < 2) {
-            return orderedCourses;
-        }
-        List<Course> promoted = new ArrayList<>(starters.size() + rest.size());
-        promoted.addAll(starters);
-        promoted.addAll(rest);
-        return promoted;
+        return course.getStatus() == null || "PUBLISHED".equalsIgnoreCase(course.getStatus());
     }
 }

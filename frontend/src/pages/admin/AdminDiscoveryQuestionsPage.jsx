@@ -189,14 +189,14 @@ export default function AdminDiscoveryQuestionsPage() {
                                             placeholder={`Option ${i + 1} text`}
                                             value={opt.optionText || ''}
                                             onChange={e => setOption(i, 'optionText', e.target.value)}
-                                            style={{ flex: 1, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '0.6rem 0.9rem', color: '#f0f2ff', fontSize: '0.88rem', fontFamily: 'var(--sans)' }}
+                                            style={{ flex: 1, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '0.6rem 0.9rem', color: 'var(--text-strong)', fontSize: '0.88rem', fontFamily: 'var(--sans)' }}
                                         />
                                         <input
                                             type="number"
                                             min={1}
                                             value={opt.optionOrder ?? (i + 1)}
                                             onChange={e => setOption(i, 'optionOrder', Number(e.target.value))}
-                                            style={{ width: 60, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, padding: '0.6rem', color: '#f0f2ff', fontSize: '0.88rem', textAlign: 'center' }}
+                                            style={{ width: 60, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: '0.6rem', color: 'var(--text-strong)', fontSize: '0.88rem', textAlign: 'center' }}
                                             title="Order"
                                         />
                                         <button type="button" className="admin-btn admin-btn--sm admin-btn--danger" onClick={() => removeOption(i)}>✕</button>

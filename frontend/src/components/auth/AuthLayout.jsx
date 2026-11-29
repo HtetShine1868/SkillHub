@@ -1,5 +1,7 @@
 import './Auth.css';
 
+const STOPS = ['Find your career', 'Check your skills', 'Follow your roadmap', 'Build with others'];
+
 export default function AuthLayout({
     title,
     subtitle,
@@ -7,46 +9,18 @@ export default function AuthLayout({
 }) {
 
     return (
-        <div className="auth-page">
+        <main className="auth-page">
 
             <div className="auth-container">
 
                 <div className="auth-visual">
-
-                    <div className="visual-content">
-
-                        <div className="brand">
-                            SkillHub
-                        </div>
-
-                        <h2>
-                            Learn skills.
-                            <br />
-                            Build your future.
-                        </h2>
-
-                        <p>
-                            Discover the right career,
-                            build your roadmap and
-                            exchange skills with others.
-                        </p>
-
-                        <div className="floating-card card-one">
-                            🎯 Find your career
-                        </div>
-
-                        <div className="floating-card card-two">
-                            🧭 Build your roadmap
-                        </div>
-
-                        <div className="floating-card card-three">
-                            🤝 Exchange skills
-                        </div>
-
-                    </div>
-
+                    <h2>Learn the next thing, in the right order.</h2>
+                    <ol className="auth-route">
+                        {STOPS.map((stop) => (
+                            <li key={stop}>{stop}</li>
+                        ))}
+                    </ol>
                 </div>
-
 
                 <div className="auth-form-section">
 
@@ -68,6 +42,6 @@ export default function AuthLayout({
 
             </div>
 
-        </div>
+        </main>
     );
 }

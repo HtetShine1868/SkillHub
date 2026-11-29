@@ -48,8 +48,8 @@ export default function AdminCertificatesPage() {
                     <p>All certificates automatically awarded upon course completion</p>
                 </div>
                 <div style={{ display:'flex', alignItems:'center', gap:'0.75rem' }}>
-                    <span style={{ fontSize:'0.88rem', color:'rgba(255,255,255,0.5)' }}>
-                        Total: <strong style={{ color:'#a78bfa' }}>{certs.length}</strong>
+                    <span style={{ fontSize:'0.88rem', color:'var(--text-subtle)' }}>
+                        Total: <strong style={{ color:'var(--brand-text)' }}>{certs.length}</strong>
                     </span>
                 </div>
             </div>
@@ -86,13 +86,13 @@ export default function AdminCertificatesPage() {
                             {filtered.map(cert => (
                                 <tr key={cert.id}>
                                     <td>
-                                        <code style={{ fontSize:'0.8rem', color:'#a78bfa', background:'rgba(167,139,250,0.08)', padding:'0.2rem 0.5rem', borderRadius:'4px' }}>
+                                        <code style={{ fontSize:'0.8rem', color:'var(--brand-text)', background:'color-mix(in srgb, var(--brand-text) 8%, transparent)', padding:'0.2rem 0.5rem', borderRadius:'4px' }}>
                                             {cert.certificateId}
                                         </code>
                                     </td>
                                     <td>
-                                        <div style={{ fontWeight:600, color:'#f0f2ff' }}>{cert.userName}</div>
-                                        <div style={{ fontSize:'0.78rem', color:'rgba(255,255,255,0.45)' }}>{cert.userEmail}</div>
+                                        <div style={{ fontWeight:600, color:'var(--text-strong)' }}>{cert.userName}</div>
+                                        <div style={{ fontSize:'0.78rem', color:'var(--text-subtle)' }}>{cert.userEmail}</div>
                                     </td>
                                     <td>{cert.courseName}</td>
                                     <td>
@@ -100,7 +100,7 @@ export default function AdminCertificatesPage() {
                                             {cert.score !== null && cert.score !== undefined ? `${cert.score}%` : 'N/A'}
                                         </span>
                                     </td>
-                                    <td style={{ fontSize:'0.84rem', color:'rgba(255,255,255,0.6)' }}>
+                                    <td style={{ fontSize:'0.84rem', color:'var(--text-muted)' }}>
                                         {cert.issuedAt ? new Date(cert.issuedAt).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }) : '—'}
                                     </td>
                                     <td>

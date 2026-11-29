@@ -1,0 +1,150 @@
+/* SkillHub design tokens. Light is the default; [data-theme='dark'] overrides it.
+   Components must take colour from here and never hard-code it. */
+
+:root {
+  color-scheme: light;
+
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --surface-2: #edf3f2;
+  --surface-3: #dfe9e7;
+  --border: #dbe5e3;
+  --border-strong: #bfcfcc;
+
+  --text-strong: #0f2428;
+  --text: #2a4246;
+  --text-muted: #4d6468;
+  --text-subtle: #5d7276;
+
+  --brand: #0e6b66;
+  --brand-strong: #0a524f;
+  --brand-soft: #dcf0ec;
+  --brand-text: #0b5e59;
+  --on-brand: #ffffff;
+
+  /* Coral marks where the learner is right now. Use it sparingly. */
+  --highlight: #e8623f;
+  --highlight-soft: #fde6df;
+  --highlight-text: #a63c20;
+
+  --success: #1e7a4c;
+  --success-soft: #def1e6;
+  --success-text: #165f3b;
+  --warning: #a86d12;
+  --warning-soft: #fbefd7;
+  --warning-text: #7f520b;
+  --danger: #bd3838;
+  --danger-soft: #fbe4e4;
+  --danger-text: #9f2b2b;
+
+  --overlay: rgba(9, 28, 31, 0.45);
+  --shadow-ink: #0b2a2e;
+
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--shadow-ink) 8%, transparent);
+  --shadow-md: 0 6px 18px color-mix(in srgb, var(--shadow-ink) 10%, transparent);
+  --shadow-lg: 0 18px 48px color-mix(in srgb, var(--shadow-ink) 18%, transparent);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 160ms;
+  --slow: 420ms;
+
+  --sans: 'Figtree', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* Names used by older page styles, mapped onto the tokens above. */
+  --text-h: var(--text-strong);
+  --accent: var(--brand);
+  --accent-bg: var(--brand-soft);
+  --accent-border: color-mix(in srgb, var(--brand) 45%, transparent);
+  --accent-color: var(--brand);
+  --code-bg: var(--surface-2);
+  --social-bg: var(--surface-2);
+  --shadow: var(--shadow-md);
+
+  --f-primary: var(--brand-text);
+  --f-primary-deep: var(--brand);
+  --f-primary-light: var(--brand-soft);
+  --f-primary-glow: color-mix(in srgb, var(--brand) 22%, transparent);
+  --f-bg: var(--bg);
+  --f-surface: var(--surface);
+  --f-surface-alt: var(--surface-2);
+  --f-surface-hover: var(--surface-3);
+  --f-text-dark: var(--text-strong);
+  --f-text-muted: var(--text-muted);
+  --f-text-light: var(--text-subtle);
+  --f-border: var(--border);
+  --f-border-focus: var(--brand);
+  --f-green: var(--success-text);
+  --f-green-bg: var(--success-soft);
+  --f-orange: var(--warning-text);
+  --f-orange-bg: var(--warning-soft);
+  --f-red: var(--danger-text);
+  --f-red-bg: var(--danger-soft);
+  --f-blue: var(--brand-text);
+  --f-blue-bg: var(--brand-soft);
+  --f-shadow-sm: var(--shadow-sm);
+  --f-shadow-md: var(--shadow-md);
+  --f-shadow-lg: var(--shadow-lg);
+  --f-shadow-card: 0 0 0 1px var(--border);
+  --f-shadow-hover: var(--shadow-md);
+  --f-radius-sm: var(--radius-sm);
+  --f-radius-md: var(--radius-md);
+  --f-radius-lg: var(--radius-lg);
+  --f-radius-xl: 24px;
+  --f-radius-full: var(--radius-pill);
+  --f-transition: all var(--fast) var(--ease);
+  --f-transition-slow: all var(--slow) var(--ease);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0d1618;
+  --surface: #142124;
+  --surface-2: #1b2c2f;
+  --surface-3: #25393d;
+  --border: #263a3e;
+  --border-strong: #3b565b;
+
+  --text-strong: #edf6f5;
+  --text: #cfe0de;
+  --text-muted: #a2bab8;
+  --text-subtle: #8aa3a2;
+
+  --brand: #14786f;
+  --brand-strong: #0f605a;
+  --brand-soft: #143a38;
+  --brand-text: #6dd3c7;
+
+  --highlight: #ff7a57;
+  --highlight-soft: #3d241c;
+  --highlight-text: #ffa48a;
+
+  --success: #25804f;
+  --success-soft: #153527;
+  --success-text: #74d6a3;
+  --warning: #9a6a17;
+  --warning-soft: #392c14;
+  --warning-text: #f0c372;
+  --danger: #b54141;
+  --danger-soft: #3c1e1e;
+  --danger-text: #ff9e9e;
+
+  --overlay: rgba(0, 0, 0, 0.62);
+  --shadow-ink: #000000;
+}

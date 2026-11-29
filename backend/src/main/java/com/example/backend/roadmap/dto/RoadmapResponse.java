@@ -5,14 +5,14 @@ import java.util.List;
 public record RoadmapResponse(
         Long careerId,
         String careerName,
-        Integer progress, // overall roadmap progress percentage
+        Integer progress, // percentage of required courses completed
         List<RoadmapItemDto> items,
         Long nextCourseId,
-        String nextCourseTitle
+        String nextCourseTitle,
+        String selectedTrack,
+        List<String> tracks,
+        List<String> uncoveredSkills // career skills that no published course teaches
 ) {
-    public RoadmapResponse(Long careerId, String careerName, Integer progress, List<RoadmapItemDto> items) {
-        this(careerId, careerName, progress, items, null, null);
-    }
     public record RoadmapItemDto(
             Long id,
             Long courseId,
@@ -26,6 +26,8 @@ public record RoadmapResponse(
             String reason,
             String choiceGroup,
             String choiceLabel,
-            String requirement
+            String requirement,
+            String lockedReason,
+            String courseDescription
     ) {}
 }

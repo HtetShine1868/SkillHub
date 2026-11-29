@@ -1,361 +1,232 @@
-/* =============================================
-   USER DASHBOARD — SkillHub Dark Space Theme
-   ============================================= */
-
 .dash {
-  min-height: 100vh;
-  background: var(--f-bg, #080b14);
-  color: var(--f-text-dark, #f0f2ff);
-  font-family: var(--sans, 'Inter', sans-serif);
-  overflow-x: hidden;
-}
-
-/* ── Hero Banner ──────────────────────────── */
-.dash__hero {
-  background: linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(8,11,20,0.8) 100%);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  padding: 2.5rem 2rem;
-  position: relative;
-  overflow: hidden;
-}
-
-.dash__hero-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  position: relative;
-  z-index: 2;
-}
-
-.dash__greeting {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.dash__greeting h1 {
-  font-size: 1.8rem;
-  font-family: var(--heading);
-  font-weight: 700;
-  margin-bottom: 0.25rem;
-}
-
-.dash__greeting p {
-  color: var(--f-text-muted);
-  font-size: 0.9rem;
-}
-
-.dash__avatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #7c3aed, #2563eb);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #fff;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-
-.dash__avatar img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Decorative orbs */
-.dash__orbs { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
-
-.dash__orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.4;
-}
-
-.dash__orb--1 {
-  width: 280px; height: 280px;
-  background: rgba(124,58,237,0.4);
-  top: -80px; right: 10%;
-}
-
-.dash__orb--2 {
-  width: 200px; height: 200px;
-  background: rgba(56,189,248,0.3);
-  bottom: -60px; right: 25%;
-}
-
-/* ── Quick Stats Strip ──────────────────────── */
-.dash__stats-strip {
-  background: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 1.25rem 2rem;
-}
-
-.dash__stats-inner {
-  max-width: 1200px;
+  max-width: 1040px;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
+  padding: var(--space-6) var(--space-5) var(--space-8);
 }
 
-.dash__stat-box {
+.dash__header {
+  margin-bottom: var(--space-5);
+}
+
+.dash__header h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+.dash__header p {
+  color: var(--text-muted);
+}
+
+/* The roadmap panel is the one bold block on this page. */
+.dash__route {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--brand-strong);
+  color: color-mix(in srgb, var(--on-brand) 85%, transparent);
+}
+
+.dash__route h2 {
+  color: var(--on-brand);
+  font-size: 1.6rem;
+}
+
+.dash__route-head {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 1.2rem;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 14px;
-  transition: all 0.2s ease;
-}
-
-.dash__stat-box:hover {
-  background: rgba(124, 58, 237, 0.08);
-  border-color: rgba(124, 58, 237, 0.3);
-  transform: translateY(-2px);
-}
-
-.dash__stat-icon {
-  font-size: 1.8rem;
-}
-
-.dash__stat-value {
-  display: block;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #f0f2ff;
-}
-
-.dash__stat-label {
-  display: block;
-  font-size: 0.78rem;
-  color: rgba(200, 210, 240, 0.6);
-}
-
-/* ── Resume Learning Widget ─────────────────── */
-.dash__resume-card {
-  display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  gap: 2rem;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(37, 99, 235, 0.1));
-  border: 1px solid rgba(124, 58, 237, 0.35);
-  border-radius: 20px;
-  padding: 1.5rem 2rem;
-  margin-bottom: 2.5rem;
-  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.15);
+  gap: var(--space-4);
 }
 
-.dash__resume-info {
-  flex: 1;
+.dash__percent {
+  font: 700 2.6rem/1 var(--heading);
+  color: var(--on-brand);
 }
 
-.dash__resume-tag {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #a78bfa;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 0.35rem;
-  display: block;
-}
-
-.dash__resume-title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #f0f2ff;
-  margin: 0 0 0.75rem;
-}
-
-.dash__resume-progress-bar {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
-  overflow: hidden;
-  max-width: 400px;
-  margin-bottom: 0.35rem;
-}
-
-.dash__resume-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #7c3aed, #38bdf8);
-  border-radius: 999px;
-  transition: width 0.4s ease;
-}
-
-.dash__resume-meta {
-  font-size: 0.8rem;
-  color: rgba(200, 210, 240, 0.65);
-}
-
-.dash__resume-btn {
-  background: linear-gradient(135deg, #7c3aed, #2563eb);
-  border: none;
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.95rem;
-  padding: 0.85rem 1.6rem;
-  border-radius: 12px;
-  cursor: pointer;
-  white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
-  transition: all 0.2s ease;
-}
-
-.dash__resume-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
-}
-
-/* ── Body ─────────────────────────────────── */
-.dash__body {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2.5rem 2rem;
-}
-
-.dash__section-header {
-  margin-bottom: 2rem;
-}
-
-.dash__section-header h2 {
-  font-size: 1.4rem;
-  font-family: var(--heading);
-  margin-bottom: 0.4rem;
-}
-
-.dash__section-header p {
-  color: var(--f-text-muted);
-  font-size: 0.92rem;
-}
-
-/* ── Journey Cards ────────────────────────── */
-.dash__cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: 1.25rem;
-  margin-bottom: 2.5rem;
-}
-
-.dash__card {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 16px;
-  padding: 1.75rem;
-  text-decoration: none;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  position: relative;
-  transition: all 0.25s ease;
-  overflow: hidden;
-}
-
-.dash__card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: var(--card-color, #7c3aed);
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-
-.dash__card:hover {
-  border-color: rgba(255,255,255,0.15);
-  background: rgba(255,255,255,0.05);
-  transform: translateY(-4px);
-  box-shadow: 0 12px 32px rgba(0,0,0,0.3);
-}
-
-.dash__card:hover::before { opacity: 1; }
-
-.dash__card-num {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--card-color, #7c3aed);
-  opacity: 0.7;
-}
-
-.dash__card-icon { font-size: 1.8rem; }
-
-.dash__card h3 {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: #f0f2ff;
-  margin: 0;
-}
-
-.dash__card p {
-  font-size: 0.88rem;
-  color: var(--f-text-muted);
-  line-height: 1.55;
-  flex: 1;
-}
-
-.dash__card-cta {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--card-color, #a78bfa);
-  margin-top: 0.5rem;
-  transition: gap 0.2s;
-}
-
-.dash__card:hover .dash__card-cta { letter-spacing: 0.02em; }
-
-/* ── Profile Strip ────────────────────────── */
-.dash__profile-strip {
+.dash__route-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 14px;
-  padding: 1.25rem 1.5rem;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
 }
 
-.dash__profile-item {
+.dash__btn-solid {
+  background: var(--on-brand);
+  color: #0a524f;
+}
+
+.dash__btn-line {
+  border-color: color-mix(in srgb, var(--on-brand) 50%, transparent);
+  color: var(--on-brand);
+}
+
+.dash__btn-line:hover {
+  background: color-mix(in srgb, var(--on-brand) 14%, transparent);
+}
+
+.mini-route {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini-route__stop {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-  min-width: 140px;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-right: var(--space-3);
 }
 
-.dash__profile-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--f-text-light);
+.mini-route__stop::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 22px;
+  right: 2px;
+  border-top: 3px dashed color-mix(in srgb, var(--on-brand) 35%, transparent);
 }
 
-.dash__profile-val {
-  font-size: 0.92rem;
-  color: #f0f2ff;
-  font-weight: 500;
+.mini-route__stop--completed::before {
+  border-top: 3px solid var(--on-brand);
 }
 
-/* ── Responsive ───────────────────────────── */
-@media (max-width: 768px) {
-  .dash__hero { padding: 1.5rem 1rem; }
-  .dash__stats-strip { padding: 1rem; }
-  .dash__stats-inner { grid-template-columns: 1fr; }
-  .dash__body { padding: 1.5rem 1rem; }
-  .dash__greeting { align-items: flex-start; }
-  .dash__greeting h1 { font-size: 1.4rem; }
-  .dash__cards { grid-template-columns: 1fr; }
-  .dash__resume-card {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 1.25rem;
-    gap: 1rem;
+.mini-route__stop:last-child::before {
+  display: none;
+}
+
+.mini-route__stop > span {
+  width: 20px;
+  height: 20px;
+  border: 3px solid color-mix(in srgb, var(--on-brand) 55%, transparent);
+  border-radius: 50%;
+}
+
+.mini-route__stop--completed > span {
+  border-color: var(--on-brand);
+  background: var(--on-brand);
+}
+
+.mini-route__stop--here > span {
+  border-color: var(--highlight);
+  background: var(--highlight);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--highlight) 35%, transparent);
+}
+
+.mini-route__stop--here small {
+  color: var(--on-brand);
+  font-weight: 700;
+}
+
+.mini-route small {
+  line-height: 1.35;
+}
+
+.dash__section {
+  margin-top: var(--space-7);
+}
+
+.dash__section h2 {
+  margin-bottom: var(--space-4);
+  font-size: 1.3rem;
+}
+
+.dash__courses,
+.dash__shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash__course {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-5);
+  transition: border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.dash__course:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand);
+}
+
+.dash__course strong {
+  color: var(--text-strong);
+}
+
+.dash__course .meter {
+  display: block;
+  margin-top: auto;
+}
+
+.dash__course small {
+  color: var(--text-muted);
+}
+
+.dash__shortcuts {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0 var(--space-6);
+}
+
+.dash__shortcuts a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-2);
+  border-top: 1px solid var(--border);
+  color: var(--brand-text);
+  transition: background var(--fast) var(--ease);
+}
+
+.dash__shortcuts a:hover {
+  background: var(--brand-soft);
+}
+
+.dash__shortcuts span {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash__shortcuts strong {
+  color: var(--text-strong);
+}
+
+.dash__shortcuts small {
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .dash {
+    padding-inline: var(--space-4);
   }
-  .dash__resume-btn { width: 100%; text-align: center; }
+
+  .dash__route {
+    padding: var(--space-5);
+  }
+
+  .mini-route {
+    grid-auto-flow: row;
+    gap: var(--space-3);
+  }
+
+  .mini-route__stop {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .mini-route__stop::before {
+    display: none;
+  }
+
+  .mini-route__stop > span {
+    flex-shrink: 0;
+  }
 }

@@ -7,161 +7,8 @@ import { getMyRoadmap } from '../services/roadmapService'
 import { useAuth } from '../context/AuthContext'
 import DualFloatingChat from '../components/DualFloatingChat'
 import { downloadCertificatePdf } from '../utils/downloadCertificatePdf'
+import { renderMarkdown } from '../utils/lessonMarkdown'
 import './LessonPage.css'
-
-/** Rich code syntax highlighter */
-function highlightCode(code) {
-  let safe = code
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-
-  // Strings
-  safe = safe.replace(/(["'`])(?:(?=(\\?))\2[\s\S])*?\1/g, '<span class="token-string">$&</span>')
-  // Comments (//, /* */, and bash/python #)
-  safe = safe.replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|^[ \t]*#[^\n]*)/gm, '<span class="token-comment">$&</span>')
-  // Keywords
-  safe = safe.replace(/\b(const|let|var|function|return|class|extends|new|async|await|import|export|from|default|if|else|switch|case|break|try|catch|finally|throw|typeof|instanceof|void|public|private|protected|static|final|package)\b/g, '<span class="token-keyword">$1</span>')
-  // Booleans & Numbers
-  safe = safe.replace(/\b(true|false|null|undefined)\b/g, '<span class="token-boolean">$1</span>')
-  safe = safe.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="token-number">$1</span>')
-
-  return safe
-}
-
-/** Markdown → HTML renderer */
-const renderMarkdown = (md) => {
-  if (!md || !md.trim()) return '<p class="lesson__empty">No content yet — the instructor is still preparing lesson material. Check back soon!</p>'
-
-  const codeBlocks = []
-  
-  // 1. Extract and preserve code blocks
-  let text = md.replace(/```([\w]*)\n([\s\S]*?)```/g, (_, lang, code) => {
-    const idx = codeBlocks.length
-    const langLabel = lang ? lang.toUpperCase() : 'CODE'
-    const highlighted = highlightCode(code.trim())
-    codeBlocks.push(`
-      <div class="lesson__code-container">
-        <div class="lesson__code-header">
-          <span>${langLabel}</span>
-          <span>Snippet</span>
-        </div>
-        <pre class="lesson__code"><code>${highlighted}</code></pre>
-      </div>
-    `)
-    return `%%%CODE_BLOCK_${idx}%%%`
-  })
-
-  // 2. Headings & standard markdown
-  text = text
-    .replace(/^### (.*$)/gm, '<h3 class="lesson__h3">$1</h3>')
-    .replace(/^## (.*$)/gm,  '<h2 class="lesson__h2">$1</h2>')
-    .replace(/^# (.*$)/gm,   '<h1 class="lesson__h1">$1</h1>')
-    .replace(/`([^`]+)`/g, '<code class="lesson__inline-code">$1</code>')
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g,   '<em>$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" class="lesson__link">$1</a>')
-    .replace(/^> (.*$)/gm,   '<blockquote class="lesson__blockquote">$1</blockquote>')
-    .replace(/^- (.*$)/gm,   '<li>$1</li>')
-    .replace(/(<li>.*<\/li>\n?)+/g, '<ul class="lesson__list">$&</ul>')
-    .replace(/\n\n+/g, '</p><p class="lesson__p">')
-
-  let result = `<p class="lesson__p">${text}</p>`
-    .replace(/<p class="lesson__p">\s*<(h[1-3]|div|ul|blockquote)/g, '<$1')
-    .replace(/<\/(h[1-3]|div|ul|blockquote)>\s*<\/p>/g, '</$1>')
-
-  // 3. Restore code blocks
-  codeBlocks.forEach((block, idx) => {
-    result = result.replace(`%%%CODE_BLOCK_${idx}%%%`, block)
-  })
-
-  return result
-}
-
-const getFallbackContent = (title) => {
-  const cleanTitle = title || 'Engineering Architecture & Implementation'
-  return `# ${cleanTitle}
-
-## 🎯 Executive Overview & Learning Objectives
-
-Welcome to this in-depth engineering module on **${cleanTitle}**. In production software systems, understanding the underlying lifecycle dynamics, performance trade-offs, and security boundaries is crucial.
-
-By the end of this module, you will be able to:
-- **Architect Scalable Patterns**: Deconstruct how ${cleanTitle} behaves under high concurrency workloads.
-- **Implement Resilient Code**: Write clean, maintainable, and battle-tested code following industry standards.
-- **Diagnose Production Gotchas**: Identify subtle memory leaks, connection starvation, and query degradation.
-- **Apply Best Practices**: Confidently deploy your solution with automated tests and monitoring.
-
----
-
-## 💻 Production-Grade Implementation
-
-Here is an enterprise-level implementation demonstrating how to build a robust solution:
-
-\`\`\`javascript
-/**
- * Production-ready implementation for ${cleanTitle}
- * Handles error recovery, backoff retries, and telemetry metrics.
- */
-class ExecutionEngine {
-  constructor(config = {}) {
-    this.timeoutMs = config.timeoutMs || 5000;
-    this.maxRetries = config.maxRetries || 3;
-    this.metrics = { processed: 0, failures: 0 };
-  }
-
-  async processRequest(payload) {
-    if (!payload || typeof payload !== 'object') {
-      throw new Error('Invalid payload: expected structured object');
-    }
-
-    let attempt = 0;
-    while (attempt < this.maxRetries) {
-      try {
-        const startTime = Date.now();
-        const result = await this.executeAtomicOperation(payload);
-        
-        this.metrics.processed++;
-        console.log(\`[SUCCESS] Operation completed in \${Date.now() - startTime}ms\`);
-        return result;
-      } catch (err) {
-        attempt++;
-        this.metrics.failures++;
-        console.warn(\`[RETRY \${attempt}/\${this.maxRetries}] Operation failed: \${err.message}\`);
-        if (attempt >= this.maxRetries) throw err;
-        await new Promise(r => setTimeout(r, attempt * 200));
-      }
-    }
-  }
-
-  async executeAtomicOperation(data) {
-    return {
-      status: 'COMPLETED',
-      timestamp: new Date().toISOString(),
-      data
-    };
-  }
-}
-\`\`\`
-
----
-
-## ⚠️ Enterprise Gotchas & Common Pitfalls
-
-1. **Unbounded Collections & Memory Leaks**: Never store state indefinitely in global memory across requests.
-2. **Missing Timeouts**: Every network call or database query must have explicit timeouts to prevent connection starvation.
-3. **Transaction Scope**: Keep database transaction spans as short as possible to avoid lock contention.
-
----
-
-## 🧪 Hands-On Practical Challenge
-
-**Your Task:**
-1. Review the code example above.
-2. Write an implementation that handles retry logic with exponential backoff.
-3. Test your solution in the **Hands-on Assignment** tab or ask the **AI Assistant / Instructor** in the floating panel on the right!
-`
-}
 
 const LessonPage = () => {
   const { id: courseId, lessonId } = useParams()
@@ -392,7 +239,7 @@ const LessonPage = () => {
     return (
       <div className="lesson lesson--loading">
         <div className="lesson__spinner" />
-        <p style={{ marginTop: '16px', color: 'rgba(200, 210, 240, 0.6)', fontSize: '0.9rem' }}>Loading lesson content…</p>
+        <p style={{ marginTop: '16px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>Loading lesson content…</p>
       </div>
     )
   }
@@ -502,17 +349,17 @@ const LessonPage = () => {
         {activeTab === 'content' && (
           <div
             className="lesson__content"
-            dangerouslySetInnerHTML={{ __html: renderMarkdown(lesson?.content || getFallbackContent(lesson?.title)) }}
+            dangerouslySetInnerHTML={{ __html: renderMarkdown(lesson?.content) }}
           />
         )}
 
         {/* ── Tab 2: Quiz Knowledge Check ── */}
         {activeTab === 'quiz' && (
-          <div style={{ background: 'rgba(15, 23, 42, 0.7)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', padding: '28px', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '18px', padding: '28px', boxShadow: '0 10px 30px -10px color-mix(in srgb, var(--shadow-ink) 18%, transparent)' }}>
             <div style={{ marginBottom: '20px' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#fbbf24', textTransform: 'uppercase' }}>Section Quiz</span>
-              <h2 style={{ fontSize: '1.3rem', color: '#f8fafc', margin: '4px 0 8px' }}>Test Your Understanding</h2>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: 0 }}>Answer the conceptual questions below to solidify your knowledge.</p>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--warning-text)', textTransform: 'uppercase' }}>Section Quiz</span>
+              <h2 style={{ fontSize: '1.3rem', color: 'var(--text-strong)', margin: '4px 0 8px' }}>Test Your Understanding</h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>Answer the conceptual questions below to solidify your knowledge.</p>
             </div>
 
             {quizQuestions.map((q, qIndex) => {
@@ -521,32 +368,32 @@ const LessonPage = () => {
               const isCorrect = isAnswered && userAns === q.correctIndex
 
               return (
-                <div key={q.id} style={{ marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-                  <p style={{ fontWeight: 600, color: '#f8fafc', fontSize: '1rem', marginBottom: '12px' }}>
+                <div key={q.id} style={{ marginBottom: '24px', paddingBottom: '20px', borderBottom: '1px solid var(--border)' }}>
+                  <p style={{ fontWeight: 600, color: 'var(--text-strong)', fontSize: '1rem', marginBottom: '12px' }}>
                     {qIndex + 1}. {q.question}
                   </p>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {q.options.map((opt, optIdx) => {
                       const isSelected = userAns === optIdx
-                      let btnBg = 'rgba(255,255,255,0.04)'
-                      let btnBorder = 'rgba(255,255,255,0.1)'
-                      let btnColor = '#cbd5e1'
+                      let btnBg = 'var(--text-subtle)'
+                      let btnBorder = 'var(--border)'
+                      let btnColor = 'var(--text)'
 
                       if (quizSubmitted) {
                         if (optIdx === q.correctIndex) {
-                          btnBg = 'rgba(16, 185, 129, 0.2)'
-                          btnBorder = '#34d399'
-                          btnColor = '#34d399'
+                          btnBg = 'color-mix(in srgb, var(--success-text) 20%, transparent)'
+                          btnBorder = 'var(--success)'
+                          btnColor = 'var(--success-text)'
                         } else if (isSelected && !isCorrect) {
-                          btnBg = 'rgba(239, 68, 68, 0.2)'
-                          btnBorder = '#f87171'
-                          btnColor = '#f87171'
+                          btnBg = 'color-mix(in srgb, var(--danger-text) 20%, transparent)'
+                          btnBorder = 'var(--danger)'
+                          btnColor = 'var(--danger-text)'
                         }
                       } else if (isSelected) {
-                        btnBg = 'rgba(124, 58, 237, 0.25)'
-                        btnBorder = '#a78bfa'
-                        btnColor = '#f0f2ff'
+                        btnBg = 'color-mix(in srgb, var(--brand-text) 25%, transparent)'
+                        btnBorder = 'var(--brand)'
+                        btnColor = 'var(--text-strong)'
                       }
 
                       return (
@@ -573,7 +420,7 @@ const LessonPage = () => {
                             width: '24px',
                             height: '24px',
                             borderRadius: '50%',
-                            border: '1px solid rgba(255,255,255,0.2)',
+                            border: '1px solid var(--border-strong)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -589,7 +436,7 @@ const LessonPage = () => {
                   </div>
 
                   {quizSubmitted && (
-                    <div style={{ marginTop: '12px', padding: '12px', borderRadius: '8px', background: isCorrect ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)', color: isCorrect ? '#34d399' : '#f87171', fontSize: '0.85rem' }}>
+                    <div style={{ marginTop: '12px', padding: '12px', borderRadius: '8px', background: isCorrect ? 'color-mix(in srgb, var(--success) 10%, transparent)' : 'color-mix(in srgb, var(--danger) 10%, transparent)', color: isCorrect ? 'var(--success-text)' : 'var(--danger-text)', fontSize: '0.85rem' }}>
                       <strong>{isCorrect ? '✓ Correct!' : '✗ Needs Review:'}</strong> {q.explanation}
                     </div>
                   )}
@@ -602,10 +449,10 @@ const LessonPage = () => {
                 type="button"
                 style={{
                   padding: '12px 24px',
-                  background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                  background: 'linear-gradient(135deg, var(--warning), var(--warning))',
                   border: 'none',
                   borderRadius: '10px',
-                  color: '#fff',
+                  color: 'var(--on-brand)',
                   fontWeight: 700,
                   fontSize: '0.9rem',
                   cursor: 'pointer'
@@ -615,7 +462,7 @@ const LessonPage = () => {
                 Submit Quiz Answers
               </button>
             ) : (
-              <div style={{ padding: '14px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', fontWeight: 600 }}>
+              <div style={{ padding: '14px', borderRadius: '10px', background: 'color-mix(in srgb, var(--success) 15%, transparent)', color: 'var(--success-text)', fontWeight: 600 }}>
                 🎉 Great job! You reviewed all questions. Proceed to the practical challenge!
               </div>
             )}
@@ -624,11 +471,11 @@ const LessonPage = () => {
 
         {/* ── Tab 3: Hands-on Assignment ── */}
         {activeTab === 'assignment' && (
-          <div style={{ background: 'rgba(15, 23, 42, 0.7)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '18px', padding: '28px', boxShadow: '0 10px 30px -10px rgba(0,0,0,0.5)' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '18px', padding: '28px', boxShadow: '0 10px 30px -10px color-mix(in srgb, var(--shadow-ink) 18%, transparent)' }}>
             <div style={{ marginBottom: '16px' }}>
-              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#34d399', textTransform: 'uppercase' }}>Practical Challenge</span>
-              <h2 style={{ fontSize: '1.3rem', color: '#f8fafc', margin: '4px 0 8px' }}>Hands-on Coding Lab</h2>
-              <p style={{ color: '#94a3b8', fontSize: '0.9rem', margin: 0 }}>Complete the challenge below to test your applied development skills.</p>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--success-text)', textTransform: 'uppercase' }}>Practical Challenge</span>
+              <h2 style={{ fontSize: '1.3rem', color: 'var(--text-strong)', margin: '4px 0 8px' }}>Hands-on Coding Lab</h2>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>Complete the challenge below to test your applied development skills.</p>
             </div>
 
             <form onSubmit={handleAssignmentSubmit}>
@@ -641,9 +488,9 @@ const LessonPage = () => {
                     fontSize: '0.9rem',
                     padding: '14px',
                     borderRadius: '10px',
-                    background: '#090d16',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    color: '#a5d6ff'
+                    background: 'var(--bg)',
+                    border: '1px solid var(--border-strong)',
+                    color: 'var(--brand-text)'
                   }}
                   value={assignmentCode}
                   onChange={e => setAssignmentCode(e.target.value)}
@@ -651,9 +498,9 @@ const LessonPage = () => {
               </div>
 
               {assignmentSubmitted ? (
-                <div style={{ padding: '16px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid #34d399', color: '#34d399' }}>
+                <div style={{ padding: '16px', borderRadius: '10px', background: 'color-mix(in srgb, var(--success) 15%, transparent)', border: '1px solid var(--success)', color: 'var(--success-text)' }}>
                   <strong>🎉 Solution Verified!</strong>
-                  <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: '#cbd5e1' }}>
+                  <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text)' }}>
                     All automated tests passed successfully.
                   </p>
                 </div>
@@ -662,10 +509,10 @@ const LessonPage = () => {
                   type="submit"
                   style={{
                     padding: '12px 28px',
-                    background: 'linear-gradient(135deg, #10b981, #059669)',
+                    background: 'linear-gradient(135deg, var(--success), var(--success))',
                     border: 'none',
                     borderRadius: '10px',
-                    color: '#fff',
+                    color: 'var(--on-brand)',
                     fontWeight: 700,
                     fontSize: '0.95rem',
                     cursor: 'pointer'
@@ -736,8 +583,8 @@ const LessonPage = () => {
             </div>
 
             {/* Rating Section */}
-            <div style={{ background: 'rgba(255,255,255,0.04)', borderRadius: '14px', padding: '18px', marginBottom: '20px', textAlign: 'left' }}>
-              <label style={{ display: 'block', fontWeight: 700, fontSize: '0.9rem', color: '#f8fafc', marginBottom: '8px' }}>
+            <div style={{ background: 'var(--surface)', borderRadius: '14px', padding: '18px', marginBottom: '20px', textAlign: 'left' }}>
+              <label style={{ display: 'block', fontWeight: 700, fontSize: '0.9rem', color: 'var(--text-strong)', marginBottom: '8px' }}>
                 Rate &amp; Review this Course:
               </label>
               <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
@@ -750,7 +597,7 @@ const LessonPage = () => {
                       border: 'none',
                       fontSize: '1.6rem',
                       cursor: 'pointer',
-                      color: star <= rating ? '#fbbf24' : 'rgba(255,255,255,0.2)',
+                      color: star <= rating ? 'var(--warning-text)' : 'var(--text-subtle)',
                       padding: 0
                     }}
                     onClick={() => setRating(star)}
@@ -764,11 +611,11 @@ const LessonPage = () => {
                 rows={3}
                 style={{
                   width: '100%',
-                  background: 'rgba(0,0,0,0.3)',
-                  border: '1px solid rgba(255,255,255,0.15)',
+                  background: 'var(--surface-2)',
+                  border: '1px solid var(--border-strong)',
                   borderRadius: '8px',
                   padding: '10px',
-                  color: '#fff',
+                  color: 'var(--text-strong)',
                   fontSize: '0.85rem'
                 }}
                 value={reviewText}
@@ -780,10 +627,10 @@ const LessonPage = () => {
                   style={{
                     marginTop: '10px',
                     padding: '8px 18px',
-                    background: '#7c3aed',
+                    background: 'var(--brand)',
                     border: 'none',
                     borderRadius: '8px',
-                    color: '#fff',
+                    color: 'var(--on-brand)',
                     fontWeight: 600,
                     fontSize: '0.85rem',
                     cursor: 'pointer'
@@ -793,7 +640,7 @@ const LessonPage = () => {
                   Submit Review
                 </button>
               ) : (
-                <span style={{ display: 'inline-block', marginTop: '10px', color: '#34d399', fontSize: '0.85rem', fontWeight: 600 }}>
+                <span style={{ display: 'inline-block', marginTop: '10px', color: 'var(--success-text)', fontSize: '0.85rem', fontWeight: 600 }}>
                   ✓ Review submitted! Thank you!
                 </span>
               )}

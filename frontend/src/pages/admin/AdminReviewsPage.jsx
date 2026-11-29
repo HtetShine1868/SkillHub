@@ -80,14 +80,14 @@ export default function AdminReviewsPage() {
                       </div>
                     </div>
                   </td>
-                  <td><span style={{ color: '#38bdf8', fontWeight: 600 }}>Course #{r.courseId}</span></td>
+                  <td><span style={{ color: 'var(--brand-text)', fontWeight: 600 }}>Course #{r.courseId}</span></td>
                   <td>
-                    <div style={{ color: '#f59e0b', fontWeight: 700 }}>
+                    <div style={{ color: 'var(--warning-text)', fontWeight: 700 }}>
                       {'⭐'.repeat(r.rating || 5)} ({r.rating}/5)
                     </div>
                   </td>
                   <td>
-                    <p style={{ margin: 0, color: '#cbd5e1', fontSize: '0.9rem', maxWidth: '350px' }}>
+                    <p style={{ margin: 0, color: 'var(--text)', fontSize: '0.9rem', maxWidth: '350px' }}>
                       "{r.comment}"
                     </p>
                   </td>

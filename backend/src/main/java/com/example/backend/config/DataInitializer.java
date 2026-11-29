@@ -1063,6 +1063,15 @@ public class DataInitializer implements CommandLineRunner {
             }
         }
 
+        // Seeded courses belong to the demo instructor, who only sees courses they own.
+        courseRepository.findAll().stream()
+                .filter(course -> course.getInstructorId() == null)
+                .forEach(course -> {
+                    course.setInstructorId(instructor.getId());
+                    course.setInstructorName(instructor.getName());
+                    courseRepository.save(course);
+                });
+
         log.info("DataInitializer successfully completed seeding all real data ({} careers, {} courses, {} discovery questions, {} assessment questions)",
                 careerRepository.count(), courseRepository.count(),
                 discoveryQuestionRepository.count(), assessmentQuestionRepository.count());

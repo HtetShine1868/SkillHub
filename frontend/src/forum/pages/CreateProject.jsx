@@ -587,7 +587,7 @@ export default function CreateProject() {
                 <span key={r.id}> · {r.slots} {r.name.trim()}</span>
               ))}
               <br />
-              <span style={{ color: 'var(--f-primary-deep)', fontWeight: 600 }}>
+              <span style={{ color: 'var(--brand-text)', fontWeight: 600 }}>
                 {spotsLeft} opening{spotsLeft !== 1 ? 's' : ''} · team of {maxMembers}
               </span>
             </div>

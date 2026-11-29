@@ -4,39 +4,39 @@
   flex-direction: column;
   height: calc(100vh - 240px);
   min-height: 600px;
-  background: rgba(15, 23, 42, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 20px;
   overflow: hidden;
   backdrop-filter: blur(16px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--shadow-ink) 16%, transparent);
 }
 
 .inst-chat__toast-banner {
-  background: linear-gradient(135deg, #0284c7, #6366f1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--on-brand);
   padding: 10px 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 0.85rem;
   font-weight: 700;
-  box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--brand) 20%, transparent);
 }
 
 .inst-chat__toast-banner button {
   background: none;
   border: none;
-  color: #ffffff;
+  color: var(--on-brand);
   cursor: pointer;
   font-size: 1rem;
 }
 
 .inst-chat__error-banner {
-  background: rgba(239, 68, 68, 0.15);
-  border-bottom: 1px solid rgba(239, 68, 68, 0.3);
-  color: #fca5a5;
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  color: var(--danger-text);
   padding: 10px 18px;
   display: flex;
   justify-content: space-between;
@@ -47,7 +47,7 @@
 .inst-chat__error-banner button {
   background: none;
   border: none;
-  color: #fca5a5;
+  color: var(--danger-text);
   cursor: pointer;
   font-size: 1rem;
 }
@@ -85,9 +85,9 @@
   .inst-chat__back {
     display: inline-flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #7dd3fc;
+    background: color-mix(in srgb, var(--text-strong) 5%, transparent);
+    border: 1px solid var(--border);
+    color: var(--brand-text);
     border-radius: 8px;
     padding: 0.4rem 0.75rem;
     font-size: 0.8rem;
@@ -115,17 +115,17 @@
 
 /* ── Sidebar ── */
 .inst-chat__sidebar {
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  background: rgba(10, 15, 29, 0.4);
+  background: var(--surface-2);
   height: 100%;
   overflow: hidden;
 }
 
 .inst-chat__sidebar-header {
   padding: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -141,13 +141,13 @@
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-strong);
 }
 
 .inst-chat__badge-count {
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: color-mix(in srgb, var(--brand) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  color: var(--brand-text);
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 0.75rem;
@@ -169,19 +169,19 @@
 
 .inst-chat__search-input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 8px 30px 8px 32px;
-  color: #f1f5f9;
+  color: var(--text-strong);
   font-size: 0.82rem;
   outline: none;
   transition: all 0.2s;
 }
 
 .inst-chat__search-input:focus {
-  border-color: #38bdf8;
-  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--text-strong) 6%, transparent);
 }
 
 .inst-chat__search-clear {
@@ -189,7 +189,7 @@
   right: 8px;
   background: none;
   border: none;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 0.75rem;
   cursor: pointer;
 }
@@ -202,9 +202,9 @@
 }
 
 .inst-chat__filter-chip {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #94a3b8;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   border-radius: 8px;
   padding: 4px 10px;
   font-size: 0.75rem;
@@ -215,14 +215,14 @@
 }
 
 .inst-chat__filter-chip:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f1f5f9;
+  background: color-mix(in srgb, var(--text-strong) 6%, transparent);
+  color: var(--text-strong);
 }
 
 .inst-chat__filter-chip.active {
-  background: rgba(56, 189, 248, 0.15);
-  border-color: rgba(56, 189, 248, 0.4);
-  color: #38bdf8;
+  background: color-mix(in srgb, var(--brand) 15%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+  color: var(--brand-text);
 }
 
 /* Student List */
@@ -238,7 +238,7 @@
 .inst-chat__empty-list {
   text-align: center;
   padding: 40px 16px;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 0.85rem;
 }
 
@@ -246,7 +246,7 @@
   display: block;
   margin-top: 6px;
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--text-subtle);
 }
 
 .inst-chat__student-item {
@@ -258,21 +258,21 @@
   cursor: pointer;
   transition: all 0.2s;
   border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface);
 }
 
 .inst-chat__student-item:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border-color: var(--border);
 }
 
 .inst-chat__student-item.selected {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.3);
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 30%, transparent);
 }
 
 .inst-chat__student-item.needs-reply {
-  border-left: 3px solid #38bdf8;
+  border-left: 3px solid var(--brand);
 }
 
 .inst-chat__student-avatar-wrap {
@@ -285,15 +285,15 @@
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--border-strong);
 }
 
 .inst-chat__student-avatar-initial {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0284c7, #6366f1);
-  color: #fff;
+  background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+  color: var(--on-brand);
   font-weight: 700;
   font-size: 0.95rem;
   display: flex;
@@ -308,9 +308,9 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #38bdf8;
-  border: 2px solid #0b1120;
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+  background: var(--brand-strong);
+  border: 2px solid var(--border);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--brand) 40%, transparent);
 }
 
 .inst-chat__student-info {
@@ -328,7 +328,7 @@
 .inst-chat__student-name {
   font-weight: 700;
   font-size: 0.88rem;
-  color: #f8fafc;
+  color: var(--text-strong);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -336,14 +336,14 @@
 
 .inst-chat__time {
   font-size: 0.7rem;
-  color: #64748b;
+  color: var(--text-subtle);
   flex-shrink: 0;
 }
 
 .inst-chat__student-course {
   display: block;
   font-size: 0.72rem;
-  color: #38bdf8;
+  color: var(--brand-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -352,7 +352,7 @@
 
 .inst-chat__student-last-msg {
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -360,7 +360,7 @@
 
 .inst-chat__no-msg-yet {
   font-style: italic;
-  color: #64748b;
+  color: var(--text-subtle);
   font-size: 0.72rem;
 }
 
@@ -370,17 +370,17 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: rgba(11, 16, 30, 0.5);
+  background: var(--surface);
 }
 
 .inst-chat__main-header {
   padding: 14px 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--surface-2);
 }
 
 .inst-chat__main-user-meta {
@@ -393,12 +393,12 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0284c7, #6366f1);
+  background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  color: #fff;
+  color: var(--on-brand);
   font-size: 1.1rem;
   overflow: hidden;
 }
@@ -413,7 +413,7 @@
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #f8fafc;
+  color: var(--text-strong);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -423,9 +423,9 @@
   font-size: 0.65rem;
   font-weight: 800;
   text-transform: uppercase;
-  background: rgba(56, 189, 248, 0.15);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: color-mix(in srgb, var(--brand) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  color: var(--brand-text);
   padding: 2px 6px;
   border-radius: 6px;
   letter-spacing: 0.5px;
@@ -434,7 +434,7 @@
 .inst-chat__main-email {
   margin: 2px 0 0;
   font-size: 0.78rem;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .inst-chat__header-controls {
@@ -446,8 +446,8 @@
 
 .inst-chat__mode-toggle {
   display: flex;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
   padding: 2px;
 }
@@ -455,7 +455,7 @@
 .inst-chat__mode-btn {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--text-muted);
   padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.78rem;
@@ -465,15 +465,15 @@
 }
 
 .inst-chat__mode-btn.active {
-  background: linear-gradient(135deg, #0284c7, #6366f1);
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.4);
+  background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+  color: var(--on-brand);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--brand) 20%, transparent);
 }
 
 .inst-chat__course-select {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  color: var(--brand-text);
   padding: 6px 12px;
   border-radius: 8px;
   font-size: 0.78rem;
@@ -484,15 +484,15 @@
 }
 
 .inst-chat__thread-banner {
-  background: rgba(56, 189, 248, 0.06);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+  background: color-mix(in srgb, var(--brand) 6%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--brand) 15%, transparent);
   padding: 6px 20px;
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .inst-chat__thread-banner strong {
-  color: #38bdf8;
+  color: var(--brand-text);
 }
 
 /* Messages Body */
@@ -510,7 +510,7 @@
   text-align: center;
   max-width: 360px;
   padding: 40px 20px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .inst-chat__empty-icon {
@@ -519,7 +519,7 @@
 }
 
 .inst-chat__empty-thread h4 {
-  color: #f8fafc;
+  color: var(--text-strong);
   margin: 0 0 6px;
   font-size: 1.1rem;
 }
@@ -549,13 +549,13 @@
 .inst-chat__sender-tag {
   font-size: 0.68rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted);
   margin-bottom: 3px;
   padding: 0 4px;
 }
 
 .inst-chat__sender-tag.me {
-  color: #38bdf8;
+  color: var(--brand-text);
 }
 
 .inst-chat__bubble {
@@ -568,17 +568,17 @@
 }
 
 .inst-chat__bubble--them {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #f1f5f9;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-strong);
   border-bottom-left-radius: 4px;
 }
 
 .inst-chat__bubble--me {
-  background: linear-gradient(135deg, #0284c7, #4f46e5);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
+  color: var(--on-brand);
   border-bottom-right-radius: 4px;
-  box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--brand) 15%, transparent);
 }
 
 .inst-chat__bubble-text {
@@ -607,21 +607,21 @@
   align-items: center;
   gap: 8px;
   overflow-x: auto;
-  background: rgba(15, 23, 42, 0.3);
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
 }
 
 .inst-chat__quick-label {
   font-size: 0.72rem;
   font-weight: 700;
-  color: #94a3b8;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
 .inst-chat__suggestion-chip {
-  background: rgba(56, 189, 248, 0.08);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  color: #7dd3fc;
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 20%, transparent);
+  color: var(--brand-text);
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.72rem;
@@ -631,28 +631,28 @@
 }
 
 .inst-chat__suggestion-chip:hover {
-  background: rgba(56, 189, 248, 0.18);
-  border-color: rgba(56, 189, 248, 0.4);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 40%, transparent);
+  color: var(--text-strong);
 }
 
 /* Input Footer */
 .inst-chat__footer {
   padding: 12px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.6);
+  background: var(--surface);
 }
 
 .inst-chat__input {
   flex: 1;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   padding: 10px 14px;
-  color: #f8fafc;
+  color: var(--text-strong);
   font-size: 0.88rem;
   font-family: inherit;
   resize: none;
@@ -662,14 +662,14 @@
 }
 
 .inst-chat__input:focus {
-  border-color: #38bdf8;
-  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--text-strong) 6%, transparent);
 }
 
 .inst-chat__send-btn {
-  background: linear-gradient(135deg, #0284c7, #6366f1);
+  background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
   border: none;
-  color: #fff;
+  color: var(--on-brand);
   width: 42px;
   height: 42px;
   border-radius: 12px;
@@ -679,13 +679,13 @@
   cursor: pointer;
   font-size: 1.1rem;
   transition: all 0.2s;
-  box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--brand) 18%, transparent);
   flex-shrink: 0;
 }
 
 .inst-chat__send-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.55);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 28%, transparent);
 }
 
 .inst-chat__send-btn:disabled {
@@ -698,11 +698,11 @@
   text-align: center;
   padding: 60px 24px;
   max-width: 420px;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .inst-chat__empty-selection h3 {
-  color: #f8fafc;
+  color: var(--text-strong);
   margin: 0 0 8px;
   font-size: 1.25rem;
 }

@@ -1,10 +1,12 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Routes, Route, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import { ChatNotificationProvider } from './context/ChatNotificationContext'
 import { NotificationProvider } from './context/NotificationContext'
 
 // Navigation
 import NavBar from './components/NavBar'
+import StateMessage from './components/StateMessage'
 
 // Public
 import LandingPage from './pages/LandingPage'
@@ -16,47 +18,45 @@ import ProtectedRoute from './components/routing/ProtectedRoute'
 import AdminRoute from './components/routing/AdminRoute'
 import InstructorRoute from './components/routing/InstructorRoute'
 
-// User pages
-import Dashboard from './components/Dashboard'
-import PersonalizedRoadmapPage from './pages/PersonalizedRoadmapPage'
-import CareerOnboardingPage from './pages/CareerOnboardingPage'
-import CareerDiscoveryPage from './pages/CareerDiscoveryPage'
-import CareerListPage from './pages/CareerListPage'
-import CareerDetailPage from './pages/CareerDetailPage'
-import SkillAssessmentPage from './pages/SkillAssessmentPage'
-import CoursesPage from './pages/CoursesPage'
-import CoursePage from './pages/CoursePage'
-import LessonPage from './pages/LessonPage'
-import MyLearningPage from './pages/MyLearningPage'
-import CertificatesPage from './pages/CertificatesPage'
-import ChatPage from './pages/ChatPage'
-import ProfilePage from './pages/ProfilePage'
+const Dashboard = lazy(() => import('./components/Dashboard'))
+const PersonalizedRoadmapPage = lazy(() => import('./pages/PersonalizedRoadmapPage'))
+const CoursesPage = lazy(() => import('./pages/CoursesPage'))
+const CoursePage = lazy(() => import('./pages/CoursePage'))
+const LessonPage = lazy(() => import('./pages/LessonPage'))
+const MyLearningPage = lazy(() => import('./pages/MyLearningPage'))
+const CertificatesPage = lazy(() => import('./pages/CertificatesPage'))
+const ChatPage = lazy(() => import('./pages/ChatPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const InstructorDashboard = lazy(() => import('./pages/instructor/InstructorDashboard'))
+const CourseEditorPage = lazy(() => import('./pages/instructor/CourseEditorPage'))
+const ForumHome = lazy(() => import('./forum/pages/ForumHome'))
+const CreateProject = lazy(() => import('./forum/pages/CreateProject'))
+const ProjectDetails = lazy(() => import('./forum/pages/ProjectDetails'))
+const MyProjects = lazy(() => import('./forum/pages/MyProjects'))
+const ProjectRequests = lazy(() => import('./forum/pages/ProjectRequests'))
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
+const AdminStatsPage = lazy(() => import('./pages/admin/AdminStatsPage'))
+const AdminCareersPage = lazy(() => import('./pages/admin/AdminCareersPage'))
+const AdminSkillsPage = lazy(() => import('./pages/admin/AdminSkillsPage'))
+const AdminCareerSkillsPage = lazy(() => import('./pages/admin/AdminCareerSkillsPage'))
+const AdminDiscoveryQuestionsPage = lazy(() => import('./pages/admin/AdminDiscoveryQuestionsPage'))
+const AdminAssessmentQuestionsPage = lazy(() => import('./pages/admin/AdminAssessmentQuestionsPage'))
+const AdminCoursesPage = lazy(() => import('./pages/admin/AdminCoursesPage'))
+const AdminCertificatesPage = lazy(() => import('./pages/admin/AdminCertificatesPage'))
+const AdminSkillExchangePage = lazy(() => import('./pages/admin/AdminSkillExchangePage'))
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'))
+const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'))
+const AdminMessagesPage = lazy(() => import('./pages/admin/AdminMessagesPage'))
 
-// Instructor pages
-import InstructorDashboard from './pages/instructor/InstructorDashboard'
-import CourseEditorPage from './pages/instructor/CourseEditorPage'
-
-// Forum (Skill Exchange)
-import ForumHome from './forum/pages/ForumHome'
-import CreateProject from './forum/pages/CreateProject'
-import ProjectDetails from './forum/pages/ProjectDetails'
-import MyProjects from './forum/pages/MyProjects'
-import ProjectRequests from './forum/pages/ProjectRequests'
-
-// Admin shell + pages
-import AdminDashboard from './pages/admin/AdminDashboard'
-import AdminStatsPage from './pages/admin/AdminStatsPage'
-import AdminCareersPage from './pages/admin/AdminCareersPage'
-import AdminSkillsPage from './pages/admin/AdminSkillsPage'
-import AdminCareerSkillsPage from './pages/admin/AdminCareerSkillsPage'
-import AdminDiscoveryQuestionsPage from './pages/admin/AdminDiscoveryQuestionsPage'
-import AdminAssessmentQuestionsPage from './pages/admin/AdminAssessmentQuestionsPage'
-import AdminCoursesPage from './pages/admin/AdminCoursesPage'
-import AdminCertificatesPage from './pages/admin/AdminCertificatesPage'
-import AdminSkillExchangePage from './pages/admin/AdminSkillExchangePage'
-import AdminUsersPage from './pages/admin/AdminUsersPage'
-import AdminReviewsPage from './pages/admin/AdminReviewsPage'
-import AdminMessagesPage from './pages/admin/AdminMessagesPage'
+/** Old career links open the matching screen of the journey page. */
+function ToJourney({ view }) {
+  const { id } = useParams()
+  const [params] = useSearchParams()
+  const careerId = id || params.get('careerId')
+  const needsCareer = view === 'career' || view === 'quiz'
+  const target = needsCareer && !careerId ? 'careers' : view
+  return <Navigate to={`/roadmap?view=${target}${careerId ? `&careerId=${careerId}` : ''}`} replace />
+}
 
 /** Root redirect: guests → landing, users → dashboard, instructors → /instructor/dashboard, admins → /admin */
 function RootRedirect() {
@@ -73,6 +73,7 @@ function App() {
     <ChatNotificationProvider>
       <NotificationProvider>
       <NavBar />
+      <Suspense fallback={<StateMessage kind="loading" title="Loading" />}>
       <Routes>
 
         {/* Root smart redirect */}
@@ -87,15 +88,13 @@ function App() {
         <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
-        {/* Career pages */}
-        <Route path="/careers" element={<ProtectedRoute><CareerListPage /></ProtectedRoute>} />
-        <Route path="/careers/:id" element={<ProtectedRoute><CareerDetailPage /></ProtectedRoute>} />
-
-        {/* Keep legacy routes accessible but not in navbar */}
-        <Route path="/onboarding" element={<ProtectedRoute><CareerOnboardingPage /></ProtectedRoute>} />
-        <Route path="/discover" element={<ProtectedRoute><CareerDiscoveryPage /></ProtectedRoute>} />
-        <Route path="/assessment" element={<ProtectedRoute><SkillAssessmentPage /></ProtectedRoute>} />
+        {/* Discovery, skill check and roadmap live on one page */}
         <Route path="/roadmap" element={<ProtectedRoute><PersonalizedRoadmapPage /></ProtectedRoute>} />
+        <Route path="/onboarding" element={<ToJourney view="start" />} />
+        <Route path="/discover" element={<ToJourney view="discover" />} />
+        <Route path="/careers" element={<ToJourney view="careers" />} />
+        <Route path="/careers/:id" element={<ToJourney view="career" />} />
+        <Route path="/assessment" element={<ToJourney view="quiz" />} />
         <Route path="/my-certificates" element={<ProtectedRoute><CertificatesPage /></ProtectedRoute>} />
 
         {/* Courses */}
@@ -149,6 +148,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
 
       </Routes>
+      </Suspense>
       </NotificationProvider>
     </ChatNotificationProvider>
   )

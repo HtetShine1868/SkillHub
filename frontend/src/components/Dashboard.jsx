@@ -1,213 +1,162 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
+import { Award, BookOpen, Handshake, MessageSquare, Route } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { getMyEnrollments } from '../services/enrollmentService'
+import { getMyRoadmap, listRoadmaps } from '../services/roadmapService'
+import { pickRoadmap } from '../utils/activeCareer'
+import StateMessage from './StateMessage'
+import useLoad from './journey/useLoad'
 import './Dashboard.css'
 
-const journeyCards = [
-    {
-        icon: '🎯',
-        title: 'Career Discovery',
-        desc: 'Answer a quick quiz to uncover career paths that match your personality.',
-        to: '/careers',
-        cta: 'Start Discovery',
-        color: '#7c3aed',
-    },
-    {
-        icon: '📊',
-        title: 'Skill Assessment',
-        desc: 'Benchmark your skills against your target career with a scored assessment.',
-        to: '/careers',
-        cta: 'Take Assessment',
-        color: '#2563eb',
-    },
-    {
-        icon: '🗺️',
-        title: 'Your Roadmap',
-        desc: 'Get a personalised, step-by-step learning roadmap built for your goals.',
-        to: '/my-learning?tab=roadmap',
-        cta: 'View Roadmap',
-        color: '#0891b2',
-    },
-    {
-        icon: '📚',
-        title: 'Courses',
-        desc: 'Browse curated courses aligned to your roadmap and start learning.',
-        to: '/courses',
-        cta: 'Browse Courses',
-        color: '#059669',
-    },
-    {
-        icon: '📈',
-        title: 'My Learning',
-        desc: 'Track your progress, revisit completed lessons, and celebrate wins.',
-        to: '/my-learning',
-        cta: 'Track Progress',
-        color: '#d97706',
-    },
-    {
-        icon: '🤝',
-        title: 'Skill Exchange',
-        desc: 'Connect with peers — teach what you know, learn what you need.',
-        to: '/skill-exchange',
-        cta: 'Explore Exchange',
-        color: '#be185d',
-    },
+const SHORTCUTS = [
+    { to: '/courses', icon: BookOpen, title: 'Browse courses', text: 'Everything in the catalogue, by skill and level.' },
+    { to: '/skill-exchange', icon: Handshake, title: 'Skill Exchange', text: 'Join a project or find teammates for yours.' },
+    { to: '/chat', icon: MessageSquare, title: 'Messages', text: 'Ask your instructors a question.' },
+    { to: '/my-certificates', icon: Award, title: 'Certificates', text: 'Download proof of the courses you finished.' },
 ]
+
+async function loadDashboard(userId) {
+    const [enrollments, summaries] = await Promise.all([getMyEnrollments(), listRoadmaps()])
+    const active = pickRoadmap(summaries, userId)
+    const roadmap = active ? await getMyRoadmap(active.careerId) : null
+    return { enrollments: Array.isArray(enrollments) ? enrollments : [], roadmap }
+}
+
+/** A short horizontal slice of the route around the learner's current course. */
+function MiniRoute({ roadmap }) {
+    const required = roadmap.items.filter((i) => i.requirement === 'REQUIRED')
+    const here = Math.max(0, required.findIndex((i) => i.courseId === roadmap.nextCourseId))
+    const start = Math.max(0, Math.min(here - 1, required.length - 4))
+    const visible = required.slice(start, start + 4)
+
+    return (
+        <ol className="mini-route">
+            {visible.map((item) => {
+                const state = item.courseId === roadmap.nextCourseId ? 'here' : item.status.toLowerCase()
+                return (
+                    <li key={item.courseId} className={`mini-route__stop mini-route__stop--${state}`}>
+                        <span aria-hidden="true" />
+                        <small>{item.courseTitle}</small>
+                    </li>
+                )
+            })}
+        </ol>
+    )
+}
 
 export default function Dashboard() {
     const { user } = useAuth()
-    const navigate = useNavigate()
+    const data = useLoad(() => loadDashboard(user?.id), `dashboard-${user?.id}`, 'Your dashboard could not be loaded.')
+
+    if (user?.role === 'ROLE_INSTRUCTOR') return <Navigate to="/instructor/dashboard" replace />
+    if (user?.role === 'ROLE_ADMIN') return <Navigate to="/admin" replace />
+
     const firstName = user?.name?.split(' ')[0] || 'there'
 
-    const [enrollments, setEnrollments] = useState([])
-    const [activeCareer, setActiveCareer] = useState(null)
+    if (data.loading) return <main className="dash"><StateMessage kind="loading" title="Loading your dashboard" /></main>
+    if (data.error) {
+        return (
+            <main className="dash">
+                <StateMessage
+                    kind="error"
+                    title="Dashboard did not load"
+                    action={<button type="button" className="btn btn--primary" onClick={data.retry}>Try again</button>}
+                >
+                    {data.error}
+                </StateMessage>
+            </main>
+        )
+    }
 
-    useEffect(() => {
-        if (user?.role === 'ROLE_INSTRUCTOR') {
-            navigate('/instructor/dashboard', { replace: true })
-            return
-        }
-        if (user?.role === 'ROLE_ADMIN') {
-            navigate('/admin', { replace: true })
-            return
-        }
-
-        getMyEnrollments()
-            .then(data => setEnrollments(Array.isArray(data) ? data : []))
-            .catch(() => setEnrollments([]))
-
-        try {
-            const userKey = user?.id ? `skillhub_active_career_${user.id}` : 'skillhub_active_career'
-            const saved = localStorage.getItem(userKey)
-            if (saved) {
-                setActiveCareer(JSON.parse(saved))
-            }
-        } catch (e) {}
-    }, [user, navigate])
-
-    const activeCourse = enrollments.find(e => !e.completed) || enrollments[0]
-    const completedCount = enrollments.filter(e => e.completed).length
+    const { enrollments, roadmap } = data.data
+    const unfinished = enrollments
+        .filter((e) => !e.completed)
+        .sort((a, b) => (b.progressPercentage || 0) - (a.progressPercentage || 0))
+    const completed = enrollments.length - unfinished.length
 
     return (
-        <div className="dash">
-            <div className="dash__hero">
-                <div className="dash__hero-inner">
-                    <div className="dash__greeting">
-                        <div className="dash__avatar">
-                            {user?.profileImage
-                                ? <img src={user.profileImage} alt={user.name} />
-                                : <span>{user?.name?.charAt(0)?.toUpperCase()}</span>
-                            }
-                        </div>
-                        <div>
-                            <h1>Welcome back, {firstName} 👋</h1>
-                            <p>{user?.email} · Ready to level up your engineering skills today?</p>
-                        </div>
-                    </div>
-                    <div className="dash__orbs">
-                        <div className="dash__orb dash__orb--1" />
-                        <div className="dash__orb dash__orb--2" />
-                    </div>
-                </div>
-            </div>
+        <main className="dash">
+            <header className="dash__header">
+                <h1>Hello, {firstName}</h1>
+                <p>
+                    {enrollments.length === 0
+                        ? 'You have not started a course yet.'
+                        : `${unfinished.length} course${unfinished.length === 1 ? '' : 's'} in progress, ${completed} finished.`}
+                </p>
+            </header>
 
-            {/* Quick Stats Banner */}
-            <div className="dash__stats-strip">
-                <div className="dash__stats-inner">
-                    <div className="dash__stat-box">
-                        <span className="dash__stat-icon">🔥</span>
-                        <div>
-                            <strong className="dash__stat-value">3 Days</strong>
-                            <span className="dash__stat-label">Learning Streak</span>
-                        </div>
-                    </div>
-                    <div className="dash__stat-box">
-                        <span className="dash__stat-icon">📚</span>
-                        <div>
-                            <strong className="dash__stat-value">{enrollments.length}</strong>
-                            <span className="dash__stat-label">Courses Enrolled</span>
-                        </div>
-                    </div>
-                    <div className="dash__stat-box">
-                        <span className="dash__stat-icon">🏆</span>
-                        <div>
-                            <strong className="dash__stat-value">{completedCount}</strong>
-                            <span className="dash__stat-label">Certificates Earned</span>
-                        </div>
-                    </div>
-                    <div className="dash__stat-box">
-                        <span className="dash__stat-icon">🎯</span>
-                        <div>
-                            <strong className="dash__stat-value">{activeCareer?.title || activeCareer?.name || 'In Progress'}</strong>
-                            <span className="dash__stat-label">Career Goal</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="dash__body">
-                {/* Resume Learning Widget if enrolled */}
-                {activeCourse && (
-                    <div className="dash__resume-card">
-                        <div className="dash__resume-info">
-                            <span className="dash__resume-tag">⚡ Jump Back In</span>
-                            <h3 className="dash__resume-title">{activeCourse.course?.title || 'Active Course'}</h3>
-                            <div className="dash__resume-progress-bar">
-                                <div
-                                    className="dash__resume-progress-fill"
-                                    style={{ width: `${activeCourse.progressPercentage || 0}%` }}
-                                />
+            <section className="dash__route" aria-labelledby="route-title">
+                {roadmap?.items?.length ? (
+                    <>
+                        <div className="dash__route-head">
+                            <div>
+                                <h2 id="route-title">{roadmap.careerName}</h2>
+                                <p>
+                                    {roadmap.nextCourseTitle
+                                        ? `Next up: ${roadmap.nextCourseTitle}`
+                                        : 'Every required course is done.'}
+                                </p>
                             </div>
-                            <span className="dash__resume-meta">{activeCourse.progressPercentage || 0}% Completed</span>
+                            <strong className="dash__percent">{roadmap.progress}%</strong>
                         </div>
-                        <button
-                            className="dash__resume-btn"
-                            onClick={() => navigate(`/courses/${activeCourse.course?.id || activeCourse.courseId}`)}
-                        >
-                            ▶ Continue Course
-                        </button>
-                    </div>
+                        <MiniRoute roadmap={roadmap} />
+                        <div className="dash__route-actions">
+                            {roadmap.nextCourseId && (
+                                <Link className="btn dash__btn-solid" to={`/courses/${roadmap.nextCourseId}`}>
+                                    Continue learning
+                                </Link>
+                            )}
+                            <Link className="btn dash__btn-line" to={`/roadmap?careerId=${roadmap.careerId}`}>
+                                Open roadmap
+                            </Link>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <h2 id="route-title">Pick a destination</h2>
+                        <p>Choose a career and get a course-by-course route to it.</p>
+                        <div className="dash__route-actions">
+                            <Link className="btn dash__btn-solid" to="/roadmap?view=start">
+                                <Route size={18} aria-hidden="true" /> Build my roadmap
+                            </Link>
+                        </div>
+                    </>
                 )}
+            </section>
 
-                <div className="dash__section-header">
-                    <h2>Your Learning Journey</h2>
-                    <p>Follow each step to discover your career path and grow your skills.</p>
-                </div>
+            {unfinished.length > 0 && (
+                <section className="dash__section">
+                    <h2>Pick up where you left off</h2>
+                    <ul className="dash__courses">
+                        {unfinished.slice(0, 3).map((e) => (
+                            <li key={e.id}>
+                                <Link to={`/courses/${e.course?.id}`} className="card dash__course">
+                                    <strong>{e.course?.title}</strong>
+                                    <span className="meter"><span style={{ width: `${e.progressPercentage || 0}%` }} /></span>
+                                    <small>{e.progressPercentage || 0}% done</small>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
 
-                <div className="dash__cards">
-                    {journeyCards.map((card, i) => (
-                        <Link key={card.title} to={card.to} className="dash__card" style={{ '--card-color': card.color }}>
-                            <div className="dash__card-num">{String(i + 1).padStart(2, '0')}</div>
-                            <div className="dash__card-icon">{card.icon}</div>
-                            <h3>{card.title}</h3>
-                            <p>{card.desc}</p>
-                            <span className="dash__card-cta">{card.cta} →</span>
-                        </Link>
+            <section className="dash__section">
+                <h2>Elsewhere on SkillHub</h2>
+                <ul className="dash__shortcuts">
+                    {SHORTCUTS.map(({ to, icon: Icon, title, text }) => (
+                        <li key={to}>
+                            <Link to={to}>
+                                <Icon size={22} aria-hidden="true" />
+                                <span>
+                                    <strong>{title}</strong>
+                                    <small>{text}</small>
+                                </span>
+                            </Link>
+                        </li>
                     ))}
-                </div>
-
-                <div className="dash__profile-strip">
-                    <div className="dash__profile-item">
-                        <span className="dash__profile-label">Name</span>
-                        <span className="dash__profile-val">{user?.name}</span>
-                    </div>
-                    <div className="dash__profile-item">
-                        <span className="dash__profile-label">Email</span>
-                        <span className="dash__profile-val">{user?.email}</span>
-                    </div>
-                    <div className="dash__profile-item">
-                        <span className="dash__profile-label">Provider</span>
-                        <span className="dash__profile-val">{user?.provider || 'local'}</span>
-                    </div>
-                    <div className="dash__profile-item">
-                        <span className="dash__profile-label">Verified</span>
-                        <span className={`admin-badge ${user?.emailVerified ? 'admin-badge--green' : 'admin-badge--orange'}`}>
-                            {user?.emailVerified ? '✓ Verified' : 'Pending'}
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
+                </ul>
+            </section>
+        </main>
     )
 }

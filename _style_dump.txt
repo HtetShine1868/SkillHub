@@ -1,0 +1,223 @@
+
+
+===== PAGE 1 =====
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=36.5|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=14.0|x=231.1|y=96.6|w=153.3|TABLE OF CONTENTS 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=120.7|w=3.0| 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=146.5|w=74.3|1. Introduction​
+TimesNewRomanPSMT|sz=12.0|x=534.0|y=146.5|w=9.0|3 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=171.2|w=106.7|2. Problem Statement​
+TimesNewRomanPSMT|sz=12.0|x=534.0|y=171.2|w=9.0|5 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=195.9|w=103.3|3. Project Objectives​
+TimesNewRomanPSMT|sz=12.0|x=534.0|y=195.9|w=9.0|7 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=220.6|w=112.0|4. Scope of the Project​
+TimesNewRomanPSMT|sz=12.0|x=534.0|y=220.6|w=9.0|8 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=245.3|w=106.5|5. Technologies Used​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=245.3|w=15.0|10 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=270.0|w=100.7|6. System Overview​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=270.0|w=15.0|14 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=294.7|w=113.3|7. System Architecture​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=294.7|w=15.0|16 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=319.4|w=168.0|8. User Roles and Responsibilities​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=319.4|w=15.0|18 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=344.1|w=130.0|9. Main System Workflow​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=344.1|w=15.0|20 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=368.8|w=175.3|10. Module 1 - Account and Access​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=368.8|w=15.0|22 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=393.5|w=157.8|11. Module 2 - Career Guidance​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=393.5|w=15.0|24 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=418.2|w=220.0|12. Module 3 - Skills Check and Skill Profile​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=418.2|w=15.0|27 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=442.9|w=167.6|13. Module 4 - Personal Roadmap​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=442.9|w=15.0|29 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=467.6|w=178.0|14. Module 5 - Courses and Lessons​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=467.6|w=15.0|31 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=492.3|w=296.3|15. Module 6 - Learning Support (AI Helper and Messaging)​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=492.3|w=15.0|34 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=517.0|w=241.6|16. Module 7 - Progress, Certificates, and Badges​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=517.0|w=15.0|37 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=541.7|w=150.3|17. Module 8 - Skill Exchange​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=541.7|w=15.0|39 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=566.4|w=162.3|18. Module 9 - Instructor System​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=566.4|w=15.0|41 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=591.1|w=155.0|19. Module 10 - Admin System​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=591.1|w=15.0|43 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=615.8|w=177.3|20. Entity Relationship (ER) Design​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=615.8|w=15.0|45 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=640.5|w=108.0|21. System Flowchart​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=640.5|w=15.0|48 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=665.2|w=150.7|22. How All Modules Connect​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=665.2|w=15.0|56 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=689.9|w=159.3|23. Detailed Use Case Scenarios​
+TimesNewRomanPSMT|sz=12.0|x=528.0|y=689.9|w=15.0|57 
+TimesNewRomanPSMT|sz=10.0|x=288.0|y=733.2|w=7.5| 1 || TimesNewRomanPSMT|sz=12.0|x=295.5|y=731.4|w=3.0| 
+
+
+===== PAGE 3 =====
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=36.5|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=14.0|x=72.0|y=72.6|w=129.4|1. INTRODUCTION 
+TimesNewRomanPS-BoldMT|sz=13.0|x=72.0|y=106.7|w=134.5|1.1 Project Background 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=129.1|w=464.0|In today's digital world, many students and career changers want to enter technology fields such 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=149.8|w=441.2|as software development, data science, cloud computing, and related areas. Online learning 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=170.5|w=407.9|platforms provide many courses, but learners still struggle with important questions: 
+ArialMT|sz=12.0|x=72.0|y=197.1|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=197.2|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=197.2|w=150.9|Which career should I choose? 
+ArialMT|sz=12.0|x=72.0|y=217.8|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=218.0|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=218.0|w=148.6|What skills do I already have? 
+ArialMT|sz=12.0|x=72.0|y=238.6|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=238.8|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=238.8|w=127.0|What should I learn next? 
+ArialMT|sz=12.0|x=72.0|y=259.4|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=259.6|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=259.6|w=279.6|How can I follow a clear plan instead of random courses? 
+ArialMT|sz=12.0|x=72.0|y=280.2|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=280.3|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=280.3|w=181.6|How can I get help when I am stuck? 
+ArialMT|sz=12.0|x=72.0|y=300.9|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=301.1|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=301.1|w=174.9|How can I prove what I completed? 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=324.8|w=468.5|SkillHub was developed as a project to solve these problems by combining career guidance, skill 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=345.5|w=468.5|assessment, personalized learning roadmaps, course learning, support tools, certificates, and peer 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=366.2|w=138.3|collaboration in one system. 
+TimesNewRomanPS-BoldMT|sz=13.0|x=72.0|y=397.0|w=125.3|1.2 What is SkillHub? 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=419.4|w=452.6|SkillHub is a career-guided personalized learning platform. It is a full-stack web system with: 
+ArialMT|sz=12.0|x=72.0|y=445.9|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=446.1|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=446.1|w=306.9|A frontend (user interface) for learners, instructors, and admins 
+ArialMT|sz=12.0|x=72.0|y=466.7|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=466.9|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=466.9|w=353.2|A backend (server application) that processes business logic and security 
+ArialMT|sz=12.0|x=72.0|y=487.5|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=487.7|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=487.7|w=436.2|A database that stores users, careers, skills, courses, progress, certificates, and related data 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=511.4|w=241.0|SkillHub does more than list courses. It connects: 
+ArialMT|sz=12.0|x=72.0|y=538.0|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=538.1|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=538.1|w=63.3|Career goals 
+ArialMT|sz=12.0|x=72.0|y=558.7|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=558.9|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=558.9|w=75.3|Required skills 
+ArialMT|sz=12.0|x=72.0|y=579.5|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=579.7|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=579.7|w=95.0|Learner skill levels 
+ArialMT|sz=12.0|x=72.0|y=600.3|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=600.5|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=600.5|w=94.0|Personal roadmaps 
+ArialMT|sz=12.0|x=72.0|y=621.1|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=621.2|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=621.2|w=99.7|Courses and lessons 
+ArialMT|sz=12.0|x=72.0|y=641.9|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=642.0|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=642.0|w=212.3|Help tools (AI assistant and instructor chat) 
+ArialMT|sz=12.0|x=72.0|y=662.6|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=662.8|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=662.8|w=115.0|Certificates and badges 
+ArialMT|sz=12.0|x=72.0|y=683.4|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=683.6|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=683.6|w=181.6|Peer practice through Skill Exchange 
+TimesNewRomanPSMT|sz=10.0|x=288.0|y=733.2|w=7.5| 3 || TimesNewRomanPSMT|sz=12.0|x=295.5|y=731.4|w=3.0| 
+
+
+===== PAGE 10 =====
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=36.5|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=14.0|x=72.0|y=72.6|w=172.6|5. TECHNOLOGIES USED 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=96.7|w=457.2|This section explains the main technologies used to build SkillHub and why they were chosen. 
+TimesNewRomanPS-BoldMT|sz=13.0|x=72.0|y=127.4|w=176.8|5.1 Technology Stack Overview 
+TimesNewRomanPS-BoldMT|sz=12.0|x=77.2|y=150.5|w=30.7|Layer || TimesNewRomanPSMT|sz=12.0|x=107.9|y=150.5|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=233.2|y=150.5|w=58.2|Technology || TimesNewRomanPSMT|sz=12.0|x=291.5|y=150.5|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=389.2|y=150.5|w=42.0|Purpose || TimesNewRomanPSMT|sz=12.0|x=431.2|y=150.5|w=3.0| 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=172.0|w=46.3|Frontend 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=172.0|w=41.3|React.js 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=172.0|w=106.3|Build interactive user 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=192.7|w=75.3|interface pages 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=214.1|w=95.7|Frontend build tool 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=214.1|w=22.9|Vite 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=214.1|w=140.6|Fast development server and 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=234.8|w=82.7|production build 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=256.3|w=84.0|Frontend routing 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=256.3|w=97.0|React Router DOM 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=256.3|w=147.9|Page navigation and protected 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=277.0|w=32.3|routes 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=298.4|w=109.0|Frontend HTTP client 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=298.4|w=31.7|Axios 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=298.4|w=93.0|Call backend APIs 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=319.9|w=99.6|Frontend UI helpers 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=319.9|w=143.6|Lucide icons, Framer Motion 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=319.9|w=132.6|Icons and smooth interface 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=340.6|w=37.0|motion 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=362.0|w=45.0|Backend 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=362.0|w=93.7|Spring Boot (Java) 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=362.0|w=146.7|Business logic, APIs, security 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=383.5|w=86.0|Backend security 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=383.5|w=114.1|Spring Security + JWT 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=383.5|w=125.3|Login protection and role 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=404.2|w=37.0|control 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=425.6|w=80.6|Backend OAuth 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=425.6|w=109.0|Spring OAuth2 Client 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=425.6|w=119.7|Optional Google sign-in 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=447.1|w=101.6|Backend data access 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=447.1|w=139.2|Spring Data JPA / Hibernate 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=447.1|w=114.6|Save and read database 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=467.8|w=38.3|records 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=489.2|w=47.0|Database 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=489.2|w=61.7|PostgreSQL 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=489.2|w=140.9|Store users, careers, courses, 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=509.9|w=66.6|progress, etc. 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=531.3|w=54.7|AI support 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=531.3|w=99.7|Google Gemini API 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=531.3|w=99.0|Lesson study helper 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=552.0|w=49.7|responses 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=573.5|w=115.6|Project build (backend) 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=573.5|w=123.5|Maven / Maven Wrapper 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=573.5|w=147.6|Dependency management and 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=594.2|w=83.3|running backend 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=615.6|w=101.3|Language (backend) 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=615.6|w=39.3|Java 21 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=615.6|w=113.3|Backend programming 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=636.3|w=46.3|language 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=657.8|w=102.0|Language (frontend) 
+TimesNewRomanPSMT|sz=12.0|x=233.2|y=657.8|w=91.3|JavaScript (React) 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=657.8|w=114.7|Frontend programming 
+TimesNewRomanPSMT|sz=12.0|x=389.2|y=678.5|w=46.3|language 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=699.9|w=3.0| 
+TimesNewRomanPSMT|sz=10.0|x=288.0|y=733.2|w=12.5| 10 || TimesNewRomanPSMT|sz=12.0|x=300.5|y=731.4|w=3.0| 
+
+
+===== PAGE 14 =====
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=36.5|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=14.0|x=72.0|y=72.6|w=157.3|6. SYSTEM OVERVIEW 
+TimesNewRomanPS-BoldMT|sz=13.0|x=72.0|y=106.7|w=111.2|6.1 System Purpose 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=129.1|w=448.2|SkillHub is designed as a complete learning journey platform. Its purpose is to help a learner 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=149.8|w=265.6|move from career confusion to structured skill growth. 
+TimesNewRomanPS-BoldMT|sz=13.0|x=72.0|y=180.5|w=122.0|6.2 Main Capabilities 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=202.9|w=97.0| SkillHub provides: 
+ArialMT|sz=12.0|x=90.0|y=229.5|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=229.7|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=229.7|w=182.9|Career discovery and career selection 
+ArialMT|sz=12.0|x=90.0|y=250.3|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=250.4|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=250.4|w=174.3|Skills assessment and gap detection 
+ArialMT|sz=12.0|x=90.0|y=271.0|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=271.2|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=271.2|w=162.9|Personalized roadmap generation 
+ArialMT|sz=12.0|x=90.0|y=291.8|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=292.0|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=292.0|w=132.6|Course and lesson learning 
+ArialMT|sz=12.0|x=90.0|y=312.6|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=312.8|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=312.8|w=124.0|AI and instructor support 
+ArialMT|sz=12.0|x=90.0|y=333.4|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=333.5|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=333.5|w=162.6|Progress tracking and certificates 
+ArialMT|sz=12.0|x=90.0|y=354.1|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=354.3|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=354.3|w=206.9|Peer collaboration through Skill Exchange 
+ArialMT|sz=12.0|x=90.0|y=374.9|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=375.1|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=375.1|w=129.6|Instructor content creation 
+ArialMT|sz=12.0|x=90.0|y=395.7|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=100.6|y=395.9|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=108.0|y=395.9|w=175.0|Admin quality and structure control 
+TimesNewRomanPS-BoldMT|sz=13.0|x=72.0|y=426.6|w=260.1|6.3 Difference From a Normal Course Website 
+TimesNewRomanPS-BoldMT|sz=12.0|x=77.2|y=449.8|w=116.6|Normal course website || TimesNewRomanPSMT|sz=12.0|x=193.9|y=449.8|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=311.2|y=449.8|w=46.0|SkillHub || TimesNewRomanPSMT|sz=12.0|x=357.3|y=449.8|w=3.0| 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=471.2|w=91.3|Random browsing 
+TimesNewRomanPSMT|sz=12.0|x=311.2|y=471.2|w=81.0|Career goal first 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=492.7|w=106.3|Weak personalization 
+TimesNewRomanPSMT|sz=12.0|x=311.2|y=492.7|w=143.0|Roadmap based on skill gaps 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=514.1|w=117.3|Same path for everyone 
+TimesNewRomanPSMT|sz=12.0|x=311.2|y=514.1|w=125.0|Different path per learner 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=535.6|w=80.0|Limited support 
+TimesNewRomanPSMT|sz=12.0|x=311.2|y=535.6|w=130.4|AI helper + instructor chat 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=557.0|w=116.0|Weak completion proof 
+TimesNewRomanPSMT|sz=12.0|x=311.2|y=557.0|w=115.0|Certificates and badges 
+TimesNewRomanPSMT|sz=12.0|x=77.2|y=578.5|w=93.6|Little peer practice 
+TimesNewRomanPSMT|sz=12.0|x=311.2|y=578.5|w=117.0|Skill Exchange projects 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=599.9|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=630.6|w=3.0| 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=651.3|w=3.0| 
+TimesNewRomanPSMT|sz=10.0|x=288.0|y=733.2|w=12.5| 14 || TimesNewRomanPSMT|sz=12.0|x=300.5|y=731.4|w=3.0| 
+
+
+===== PAGE 24 =====
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=36.5|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=14.0|x=72.0|y=72.6|w=247.6|11. MODULE 2 - CAREER GUIDANCE 
+TimesNewRomanPS-BoldMT|sz=13.0|x=72.0|y=106.7|w=74.0|11.1 Purpose 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=129.1|w=466.2|Career guidance sets the target before learning begins. Without a career target, a roadmap has no 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=149.8|w=85.0|clear destination. 
+TimesNewRomanPS-BoldMT|sz=13.0|x=72.0|y=180.5|w=135.9|11.2 Career Hub Design 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=202.9|w=409.2|The Career area presents two clear options so every learner has a suitable entry path. 
+TimesNewRomanPS-BoldMT|sz=14.0|x=77.2|y=247.7|w=3.5| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=281.7|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=312.4|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=343.1|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=373.8|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=404.5|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=435.2|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=465.9|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=496.6|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=527.3|w=3.0| 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=558.0|w=3.0|​
+TimesNewRomanPS-BoldMT|sz=12.0|x=108.0|y=558.0|w=3.0|​
+TimesNewRomanPS-BoldMT|sz=12.0|x=144.0|y=558.0|w=3.0|​
+TimesNewRomanPS-BoldMT|sz=12.0|x=180.0|y=558.0|w=3.0|​
+TimesNewRomanPS-BoldMT|sz=12.0|x=216.0|y=558.0|w=3.0|​
+TimesNewRomanPS-ItalicMT|sz=12.0|x=252.0|y=558.0|w=144.5|Figure 11.1 Career Guidance 
+TimesNewRomanPS-BoldMT|sz=12.0|x=72.0|y=588.7|w=143.8|Option A - Find My Career 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=609.4|w=116.0|For undecided learners. 
+TimesNewRomanPSMT|sz=12.0|x=72.0|y=636.1|w=86.0|Detailed process: 
+ArialMT|sz=12.0|x=72.0|y=662.7|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=662.9|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=662.9|w=171.6|Learner answers interest questions. 
+ArialMT|sz=12.0|x=72.0|y=683.5|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=683.7|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=683.7|w=259.6|Each answer supports some careers more than others. 
+ArialMT|sz=12.0|x=72.0|y=704.3|w=10.6|●​ || TimesNewRomanPSMT|sz=12.0|x=82.6|y=704.4|w=7.4|  || TimesNewRomanPSMT|sz=12.0|x=90.0|y=704.4|w=156.9|System calculates match scores. 
+TimesNewRomanPSMT|sz=10.0|x=288.0|y=733.2|w=12.5| 24 || TimesNewRomanPSMT|sz=12.0|x=300.5|y=731.4|w=3.0| 
+IMG block bbox=(91.5, 266.587890625, 559.5, 535.837890625)

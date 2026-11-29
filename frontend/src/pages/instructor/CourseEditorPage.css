@@ -1,8 +1,8 @@
 .course-editor {
   min-height: calc(100vh - 70px);
   padding: 30px 24px 120px;
-  background: #090d16;
-  color: #f1f5f9;
+  background: var(--bg);
+  color: var(--text-strong);
   font-family: inherit;
 }
 
@@ -19,9 +19,9 @@
 }
 
 .course-editor__back-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #94a3b8;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
   padding: 8px 16px;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -31,8 +31,8 @@
 }
 
 .course-editor__back-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--text-strong) 8%, transparent);
+  color: var(--text-strong);
 }
 
 .course-editor__header {
@@ -43,13 +43,13 @@
   font-size: 1.8rem;
   font-weight: 800;
   margin: 0 0 6px;
-  color: #f8fafc;
+  color: var(--text-strong);
 }
 
 .course-editor__tabs {
   display: flex;
   gap: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 12px;
   margin-bottom: 28px;
   overflow-x: auto;
@@ -63,7 +63,7 @@
   border-radius: 10px;
   background: transparent;
   border: 1px solid transparent;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -72,19 +72,19 @@
 }
 
 .course-editor__tab:hover {
-  color: #f1f5f9;
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-strong);
+  background: var(--surface);
 }
 
 .course-editor__tab--active {
-  background: rgba(56, 189, 248, 0.12);
-  border-color: rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 30%, transparent);
+  color: var(--brand-text);
 }
 
 .course-editor__form-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 20px;
   padding: 32px;
   backdrop-filter: blur(10px);
@@ -107,18 +107,18 @@
 .course-editor__label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text);
 }
 
 .course-editor__input,
 .course-editor__select,
 .course-editor__textarea {
   width: 100%;
-  background: #121826;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
   padding: 12px 16px;
-  color: #f8fafc;
+  color: var(--text-strong);
   font-size: 0.95rem;
   font-family: inherit;
   transition: all 0.2s;
@@ -128,10 +128,10 @@
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  color-scheme: dark;
+  
   cursor: pointer;
   padding-right: 42px;
-  background-color: #121826;
+  background-color: var(--surface);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b9bb4' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
@@ -139,17 +139,17 @@
 
 .course-editor__select option,
 .course-editor__select optgroup {
-  background-color: #121826;
-  color: #f8fafc;
+  background-color: var(--surface);
+  color: var(--text-strong);
 }
 
 .course-editor__input:focus,
 .course-editor__select:focus,
 .course-editor__textarea:focus {
   outline: none;
-  border-color: #38bdf8;
-  background-color: #152033;
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  border-color: var(--brand);
+  background-color: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 /* Skills Chip Grid */
@@ -163,9 +163,9 @@
 .course-editor__skill-toggle {
   padding: 8px 16px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #cbd5e1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -173,16 +173,16 @@
 }
 
 .course-editor__skill-toggle--selected {
-  background: rgba(56, 189, 248, 0.2);
-  border-color: #38bdf8;
-  color: #38bdf8;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  background: color-mix(in srgb, var(--brand) 20%, transparent);
+  border-color: var(--brand);
+  color: var(--brand-text);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--brand) 12%, transparent);
 }
 
 /* Curriculum Builder */
 .course-editor__item-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 20px;
   margin-bottom: 16px;
@@ -201,9 +201,9 @@
   gap: 8px;
   padding: 10px 20px;
   border-radius: 10px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  color: #38bdf8;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  color: var(--brand-text);
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
@@ -211,7 +211,7 @@
 }
 
 .course-editor__add-btn:hover {
-  background: rgba(56, 189, 248, 0.2);
+  background: color-mix(in srgb, var(--brand) 20%, transparent);
 }
 
 /* Floating Bottom Bar */
@@ -220,9 +220,9 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(15, 23, 42, 0.9);
+  background: var(--surface);
   backdrop-filter: blur(16px);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--border);
   padding: 16px 24px;
   display: flex;
   justify-content: center;
@@ -240,9 +240,9 @@
 .course-editor__btn-draft {
   padding: 12px 24px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #cbd5e1;
+  background: color-mix(in srgb, var(--text-strong) 6%, transparent);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
   font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
@@ -250,26 +250,26 @@
 }
 
 .course-editor__btn-draft:hover {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--text-strong) 12%, transparent);
+  color: var(--text-strong);
 }
 
 .course-editor__btn-submit {
   padding: 12px 28px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #0284c7, #6366f1);
+  background: linear-gradient(135deg, var(--brand-strong), var(--brand-strong));
   border: none;
-  color: #ffffff;
+  color: var(--on-brand);
   font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+  box-shadow: 0 4px 15px color-mix(in srgb, var(--brand) 20%, transparent);
   transition: all 0.2s;
 }
 
 .course-editor__btn-submit:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.6);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--brand) 30%, transparent);
 }
 
 @media (max-width: 768px) {

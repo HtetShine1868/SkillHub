@@ -545,7 +545,7 @@ export default function ProjectDetails() {
                       >
                         Manage Requests
                         {project.pendingRequests > 0 && (
-                          <span style={{ background: 'rgba(0,0,0,0.15)', borderRadius: 10, padding: '1px 7px', fontSize: 11 }}>
+                          <span style={{ background: 'var(--surface-2)', borderRadius: 10, padding: '1px 7px', fontSize: 11 }}>
                             {project.pendingRequests}
                           </span>
                         )}

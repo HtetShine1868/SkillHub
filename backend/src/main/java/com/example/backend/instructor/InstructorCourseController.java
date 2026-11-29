@@ -21,8 +21,15 @@ public class InstructorCourseController {
 
     @GetMapping("/courses")
     public ResponseEntity<List<CourseResponse>> getMyCourses(Authentication authentication) {
-        String email = authentication != null ? authentication.getName() : "instructor@skillhub.com";
-        return ResponseEntity.ok(instructorService.getMyCourses(email));
+        return ResponseEntity.ok(instructorService.getMyCourses(authentication.getName()));
+    }
+
+    @GetMapping("/courses/{id}")
+    public ResponseEntity<CourseResponse> getCourse(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(instructorService.getCourse(id, authentication.getName()));
     }
 
     @PostMapping("/courses")
@@ -30,8 +37,7 @@ public class InstructorCourseController {
             @RequestBody CourseRequest request,
             Authentication authentication
     ) {
-        String email = authentication != null ? authentication.getName() : "instructor@skillhub.com";
-        return ResponseEntity.ok(instructorService.createCourse(email, request));
+        return ResponseEntity.ok(instructorService.createCourse(authentication.getName(), request));
     }
 
     @PutMapping("/courses/{id}")
@@ -40,8 +46,16 @@ public class InstructorCourseController {
             @RequestBody CourseRequest request,
             Authentication authentication
     ) {
-        String email = authentication != null ? authentication.getName() : "instructor@skillhub.com";
-        return ResponseEntity.ok(instructorService.updateCourse(id, email, request));
+        return ResponseEntity.ok(instructorService.updateCourse(id, authentication.getName(), request));
+    }
+
+    @DeleteMapping("/courses/{id}")
+    public ResponseEntity<Void> deleteCourse(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        instructorService.deleteCourse(id, authentication.getName());
+        return ResponseEntity.noContent().build();
     }
 
     @RequestMapping(value = "/courses/{id}/submit", method = {RequestMethod.POST, RequestMethod.PATCH})
@@ -49,13 +63,11 @@ public class InstructorCourseController {
             @PathVariable Long id,
             Authentication authentication
     ) {
-        String email = authentication != null ? authentication.getName() : "instructor@skillhub.com";
-        return ResponseEntity.ok(instructorService.submitForApproval(id, email));
+        return ResponseEntity.ok(instructorService.submitForApproval(id, authentication.getName()));
     }
 
     @GetMapping("/stats")
     public ResponseEntity<InstructorStatsResponse> getStats(Authentication authentication) {
-        String email = authentication != null ? authentication.getName() : "instructor@skillhub.com";
-        return ResponseEntity.ok(instructorService.getStats(email));
+        return ResponseEntity.ok(instructorService.getStats(authentication.getName()));
     }
 }

@@ -10,18 +10,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.82);
+  background: var(--surface);
+  color: var(--text-muted);
   cursor: pointer;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .notif-bell__btn:hover,
 .notif-bell__btn.open {
-  background: rgba(167, 139, 250, 0.18);
-  color: #fff;
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
+  color: var(--text-strong);
 }
 
 .notif-bell__badge {
@@ -34,22 +34,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #ef4444;
-  color: #fff;
+  background: var(--danger);
+  color: var(--on-brand);
   font-size: 0.65rem;
   font-weight: 800;
   border-radius: 999px;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--danger) 40%, transparent);
 }
 
 .notif-bell__panel {
   position: fixed;
   width: min(380px, calc(100% - 24px));
   max-height: min(70vh, 480px);
-  background: #12182a;
-  border: 1px solid rgba(167, 139, 250, 0.22);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
   border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--shadow-ink) 16%, transparent);
   overflow: hidden;
   z-index: 4000;
   display: flex;
@@ -61,15 +61,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  color: #fff;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-strong);
   font-size: 0.92rem;
 }
 
 .notif-bell__mark-all {
   background: none;
   border: none;
-  color: #a78bfa;
+  color: var(--brand-text);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -78,7 +78,7 @@
 .notif-bell__empty {
   padding: 28px 16px;
   text-align: center;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--text-muted);
   font-size: 0.85rem;
 }
 
@@ -99,15 +99,15 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border);
 }
 
 .notif-bell__item:hover {
-  background: rgba(167, 139, 250, 0.1);
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
 }
 
 .notif-bell__item.unread {
-  background: rgba(56, 189, 248, 0.08);
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 .notif-bell__icon {
@@ -125,12 +125,12 @@
 .notif-bell__title {
   font-size: 0.82rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-strong);
 }
 
 .notif-bell__message {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.68);
+  color: var(--text-muted);
   line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -140,6 +140,6 @@
 
 .notif-bell__time {
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.42);
+  color: var(--text-subtle);
 }
 

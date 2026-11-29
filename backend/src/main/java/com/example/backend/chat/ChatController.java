@@ -97,12 +97,10 @@ public class ChatController {
         List<Course> instructorCourses = courseRepo.findByInstructorId(me.getId());
         List<Long> courseIds = instructorCourses.stream().map(Course::getId).collect(Collectors.toList());
 
-        List<Enrollment> enrollments;
-        if (!courseIds.isEmpty()) {
-            enrollments = enrollmentRepo.findByCourseIdIn(courseIds);
-        } else {
-            enrollments = enrollmentRepo.findAll();
-        }
+        // An instructor only ever sees learners enrolled in their own courses.
+        List<Enrollment> enrollments = courseIds.isEmpty()
+                ? List.of()
+                : enrollmentRepo.findByCourseIdIn(courseIds);
 
         Map<Long, Map<String, Object>> studentMap = new LinkedHashMap<>();
 

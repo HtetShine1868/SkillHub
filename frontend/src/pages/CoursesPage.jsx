@@ -4,9 +4,9 @@ import { getAllCourses } from '../services/courseService'
 import './CoursesPage.css'
 
 const DIFF_COLOR = {
-  BEGINNER:     { bg: 'rgba(16,185,129,0.12)', color: '#6ee7b7' },
-  INTERMEDIATE: { bg: 'rgba(245,158,11,0.12)', color: '#fcd34d' },
-  ADVANCED:     { bg: 'rgba(239,68,68,0.12)',  color: '#fca5a5' },
+  BEGINNER:     { bg: 'color-mix(in srgb, var(--success) 12%, transparent)', color: 'var(--success-text)' },
+  INTERMEDIATE: { bg: 'color-mix(in srgb, var(--warning) 12%, transparent)', color: 'var(--warning-text)' },
+  ADVANCED:     { bg: 'color-mix(in srgb, var(--danger) 12%, transparent)',  color: 'var(--danger-text)' },
 }
 
 const LEVELS = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED']
@@ -25,19 +25,6 @@ const normalizeCourses = (list) => (Array.isArray(list) ? list : []).map((course
   difficulty: canonicalLevel(course?.difficulty ?? course?.level ?? course?.difficultyLevel) || course?.difficulty || '',
 }))
 
-const MOCK_COURSES = [
-  { id:1,  title:'Java & Spring Boot Core',            category:'Engineering', difficulty:'INTERMEDIATE', durationHours:12, rating:4.8, enrollmentCount:342,  description:'Master enterprise Java 17, Spring Boot 3 microservices, REST APIs, and JPA.' },
-  { id:2,  title:'SQL & PostgreSQL Masterclass',       category:'Database',    difficulty:'BEGINNER',     durationHours:8,  rating:4.9, enrollmentCount:521,  description:'Master relational database modeling, complex joins, window functions, and indexing.' },
-  { id:3,  title:'React & Modern Frontend Development', category:'Frontend',   difficulty:'BEGINNER',     durationHours:10, rating:4.7, enrollmentCount:689,  description:'Build production-grade React applications with hooks, TypeScript, and modern CSS.' },
-  { id:4,  title:'Docker & Kubernetes in Production',   category:'DevOps',     difficulty:'INTERMEDIATE', durationHours:8,  rating:4.6, enrollmentCount:287,  description:'Package, deploy, and orchestrate containerized applications with Docker & K8s.' },
-  { id:5,  title:'Python for Data Analysis',          category:'Data',       difficulty:'BEGINNER',     durationHours:9,  rating:4.8, enrollmentCount:445,  description:'Learn Python data analysis using Pandas, NumPy, and Matplotlib to extract insights.' },
-  { id:6,  title:'Machine Learning Foundations',        category:'Data',       difficulty:'INTERMEDIATE', durationHours:12, rating:4.9, enrollmentCount:312,  description:'Build ML models using scikit-learn — from data preprocessing to model evaluation.' },
-  { id:7,  title:'AWS Cloud Fundamentals',             category:'Cloud',      difficulty:'BEGINNER',     durationHours:10, rating:4.7, enrollmentCount:198,  description:'Get hands-on with AWS core services: EC2, S3, RDS, Lambda, IAM, and cloud deployment.' },
-  { id:8,  title:'TypeScript & Modern JavaScript',      category:'Frontend',   difficulty:'BEGINNER',     durationHours:6,  rating:4.6, enrollmentCount:534,  description:'Level up from JS to TS — master static typing, generics, interfaces, and patterns.' },
-  { id:9,  title:'Linux & DevOps Fundamentals',        category:'DevOps',     difficulty:'BEGINNER',     durationHours:7,  rating:4.5, enrollmentCount:231,  description:'Master Linux system administration, shell scripting, and essential DevOps tools.' },
-  { id:10, title:'Node.js & Express REST APIs',         category:'Backend',    difficulty:'INTERMEDIATE', durationHours:8,  rating:4.7, enrollmentCount:389,  description:'Build fast, scalable REST APIs using Node.js, Express, MongoDB, and async JS.' },
-]
-
 const ICON_MAP = {
   Backend:'🔧', Engineering:'🔧', Frontend:'🎨', Database:'🗄️', DevOps:'⚙️', Data:'📊', AI:'🤖', Cloud:'☁️', Architecture:'🏗️'
 }
@@ -47,36 +34,31 @@ const CoursesPage = () => {
   const [searchParams] = useSearchParams()
   const skillFilter = (searchParams.get('skill') || '').trim()
   const learnerLevel = searchParams.get('learnerLevel')
-  const [courses, setCourses]   = useState(skillFilter ? [] : normalizeCourses(MOCK_COURSES))
+  const [courses, setCourses]   = useState([])
   const [search, setSearch]     = useState('')
   const [category, setCategory] = useState('All')
   const [diff, setDiff]         = useState('All')
-  const [loading, setLoading]   = useState(false)
+  const [loading, setLoading]   = useState(true)
+  const [error, setError]       = useState('')
+  const [attempt, setAttempt]   = useState(0)
 
   useEffect(() => {
+    let cancelled = false
     setLoading(true)
+    setError('')
     const params = skillFilter
       ? { skill: skillFilter, ...(learnerLevel ? { learnerLevel: Number(learnerLevel) } : {}) }
       : {}
     getAllCourses(params)
-      .then(data => {
-        if (data?.length) {
-          setCourses(normalizeCourses(data))
-        } else if (skillFilter) {
-          setCourses([])
-        }
-      })
+      .then(data => !cancelled && setCourses(normalizeCourses(data)))
       .catch(() => {
-        if (skillFilter) {
-          const fallback = MOCK_COURSES.filter(c =>
-            c.title.toLowerCase().includes(skillFilter.toLowerCase())
-            || c.description?.toLowerCase().includes(skillFilter.toLowerCase())
-          )
-          setCourses(normalizeCourses(fallback))
-        }
+        if (cancelled) return
+        setCourses([])
+        setError('Courses could not be loaded.')
       })
-      .finally(() => setLoading(false))
-  }, [skillFilter, learnerLevel])
+      .finally(() => !cancelled && setLoading(false))
+    return () => { cancelled = true }
+  }, [skillFilter, learnerLevel, attempt])
 
   const filtered = useMemo(() => {
     let list = courses
@@ -116,7 +98,7 @@ const CoursesPage = () => {
           <p className="courses__subtitle">
             {skillFilter
               ? `${courses.length} published course${courses.length === 1 ? '' : 's'} that teach ${skillFilter}. The top pick is recommended for you.`
-              : `${courses.length} expert-crafted courses aligned to real career paths.`}
+              : `${courses.length} courses, each tied to skills that careers ask for.`}
           </p>
           {skillFilter && (
             <button className="courses__clear" onClick={() => navigate('/courses')}>
@@ -198,7 +180,16 @@ const CoursesPage = () => {
           </div>
         )}
 
-        {!loading && filtered.length === 0 && (
+        {!loading && error && (
+          <div className="notice notice--danger" role="alert">
+            <span>{error}</span>
+            <button type="button" className="btn btn--secondary btn--sm" onClick={() => setAttempt(n => n + 1)}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {!loading && !error && filtered.length === 0 && (
           <div className="courses__empty">
             <span>🔎</span>
             <p>{skillFilter ? `No published courses found for ${skillFilter} yet.` : 'No courses match your filters.'}</p>

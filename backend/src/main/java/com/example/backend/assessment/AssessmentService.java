@@ -33,9 +33,7 @@ public class AssessmentService {
      */
     public List<AssessmentQuestionResponse> getQuestionsForCareer(Long careerId) {
         List<CareerSkill> requiredSkills = new ArrayList<>(careerSkillRepository.findByCareerId(careerId));
-        requiredSkills.sort(Comparator.comparing(
-                (CareerSkill cs) -> cs.getImportance() != null ? cs.getImportance() : 0.0
-        ).reversed());
+        requiredSkills.sort(byImportance());
 
         List<AssessmentQuestionResponse> questions = new ArrayList<>();
         Set<Long> usedIds = new HashSet<>();
@@ -49,13 +47,13 @@ public class AssessmentService {
             List<AssessmentQuestion> skillQs = questionRepository.findBySkillId(cs.getSkill().getId());
             AssessmentQuestion self = skillQs.stream()
                     .filter(q -> isExperienceQuestion(q.getType()))
-                    .min(Comparator.comparing(AssessmentQuestion::getOrderIndex, Comparator.nullsLast(Integer::compareTo)))
+                    .min(byOrder())
                     .orElse(null);
 
             int knowledgeLimit = skillsCovered < 4 ? 2 : 1;
             List<AssessmentQuestion> knowledge = skillQs.stream()
                     .filter(q -> !isExperienceQuestion(q.getType()))
-                    .sorted(Comparator.comparing(AssessmentQuestion::getOrderIndex, Comparator.nullsLast(Integer::compareTo)))
+                    .sorted(byOrder())
                     .limit(knowledgeLimit)
                     .toList();
 
@@ -77,6 +75,19 @@ public class AssessmentService {
         }
 
         return questions;
+    }
+
+    private static Comparator<CareerSkill> byImportance() {
+        return Comparator
+                .comparingDouble((CareerSkill cs) -> cs.getImportance() != null ? cs.getImportance() : 0.0)
+                .reversed()
+                .thenComparing(cs -> cs.getSkill() == null ? Long.MAX_VALUE : cs.getSkill().getId());
+    }
+
+    private static Comparator<AssessmentQuestion> byOrder() {
+        return Comparator
+                .comparing(AssessmentQuestion::getOrderIndex, Comparator.nullsLast(Integer::compareTo))
+                .thenComparing(AssessmentQuestion::getId, Comparator.nullsLast(Long::compareTo));
     }
 
     private boolean isExperienceQuestion(String type) {
@@ -109,6 +120,7 @@ public class AssessmentService {
             careerSkillsBySkill.putIfAbsent(cs.getSkill().getId(), cs);
         }
         List<CareerSkill> careerSkills = new ArrayList<>(careerSkillsBySkill.values());
+        careerSkills.sort(byImportance());
         Set<Long> relevantSkillIds = careerSkillsBySkill.keySet();
 
         // Fetch all questions answered by user
@@ -133,7 +145,13 @@ public class AssessmentService {
                     .add(new GradedAnswer(question, answerValue));
         });
 
+        Map<Long, UserSkill> storedSkills = new HashMap<>();
+        for (UserSkill stored : userSkillRepository.findByUserId(user.getId())) {
+            storedSkills.put(stored.getSkill().getId(), stored);
+        }
+
         List<SkillLevelResult> results = new ArrayList<>();
+        List<Integer> measuredLevels = new ArrayList<>();
         double totalKnowledgeQuestions = 0;
         double totalCorrectKnowledgeQuestions = 0;
 
@@ -196,6 +214,22 @@ public class AssessmentService {
             // Clamp final level between 0 and 5
             finalLevel = Math.max(0, Math.min(5, finalLevel));
 
+            // A skill with no usable answer was not measured here: keep what we already know.
+            if (assessmentLevel == null && selfReportedLevel == null) {
+                UserSkill stored = storedSkills.get(skill.getId());
+                if (stored != null) {
+                    results.add(new SkillLevelResult(
+                            skill.getId(),
+                            skill.getName(),
+                            stored.getCurrentLevel(),
+                            stored.getSource(),
+                            stored.getConfidence()
+                    ));
+                }
+                continue;
+            }
+            measuredLevels.add(finalLevel);
+
             // Save user skill profile
             saveOrUpdateUserSkill(user, skill, finalLevel, confidence, source);
 
@@ -211,7 +245,7 @@ public class AssessmentService {
         // Overall score calculation
         double overallScore = totalKnowledgeQuestions > 0 
                 ? (totalCorrectKnowledgeQuestions / totalKnowledgeQuestions) * 100.0 
-                : 100.0;
+                : measuredLevels.stream().mapToInt(Integer::intValue).average().orElse(0) * 20.0;
 
         // Store attempt history
         String detailsJson = "";

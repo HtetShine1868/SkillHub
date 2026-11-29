@@ -133,7 +133,7 @@ export default function ProjectRequests() {
               flexWrap: 'wrap',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Users size={16} style={{ color: 'var(--f-primary-deep)' }} />
+                <Users size={16} style={{ color: 'var(--brand-text)' }} />
                 <span style={{ fontWeight: 600, color: 'var(--f-text-dark)' }}>
                   {project.currentMembers} / {project.maxMembers} members
                 </span>
@@ -166,7 +166,7 @@ export default function ProjectRequests() {
                 exit={{ opacity: 0, y: -8 }}
                 style={{
                   background: 'var(--f-orange-bg)',
-                  border: '1px solid rgba(249,115,22,0.3)',
+                  border: '1px solid color-mix(in srgb, var(--warning) 30%, transparent)',
                   borderRadius: 'var(--f-radius-md)',
                   padding: '12px 16px',
                   display: 'flex',

@@ -4,6 +4,29 @@ import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useChatNotifications } from '../context/ChatNotificationContext'
 import NotificationBell from './NotificationBell'
+import ThemeToggle from './ThemeToggle'
+import {
+    Award,
+    BookOpen,
+    ChevronDown,
+    CircleCheck,
+    GraduationCap,
+    Handshake,
+    House,
+    LayoutDashboard,
+    Link2,
+    ListChecks,
+    Menu,
+    MessageSquare,
+    Plus,
+    Route,
+    Search,
+    Star,
+    Target,
+    Users,
+    X,
+    Zap,
+} from 'lucide-react'
 import './NavBar.css'
 
 function isDesktopNav() {
@@ -13,7 +36,7 @@ function isDesktopNav() {
 function BrandLogo({ to, badge, badgeClass = '' }) {
     return (
         <Link to={to} className="navbar__logo">
-            <span className="navbar__logo-mark" aria-hidden="true">S</span>
+            <span className="navbar__logo-mark" aria-hidden="true"><Route size={20} /></span>
             <span className="navbar__logo-text">SkillHub</span>
             {badge && (
                 <span className={`navbar__role-badge ${badgeClass}`.trim()}>{badge}</span>
@@ -135,7 +158,7 @@ function NavDropdown({ title, icon, items }) {
             >
                 {icon && <span className="navbar__icon" aria-hidden="true">{icon}</span>}
                 <span className="navbar__link-label">{title}</span>
-                <span className={`navbar__arrow ${open ? 'open' : ''}`}>▾</span>
+                <span className={`navbar__arrow ${open ? 'open' : ''}`} aria-hidden="true"><ChevronDown size={14} /></span>
             </button>
             {flyout && menu && typeof document !== 'undefined'
                 ? createPortal(menu, document.body)
@@ -192,14 +215,12 @@ function NavShell({ logo, links, mobileLinks, userSection, toolbar, compact = fa
                     {toolbar}
                     <button
                         type="button"
-                        className="navbar__toggle"
+                        className="navbar__toggle icon-button"
                         aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                         aria-expanded={menuOpen}
                         onClick={() => setMenuOpen(open => !open)}
                     >
-                        <span />
-                        <span />
-                        <span />
+                        {menuOpen ? <X size={20} /> : <Menu size={20} />}
                     </button>
                 </div>
             )}
@@ -227,9 +248,10 @@ export default function NavBar() {
                 logo={<BrandLogo to="/" />}
                 links={
                     <ul className="navbar__links">
-                        <NavItem to="/login">Sign In</NavItem>
+                        <li><ThemeToggle /></li>
+                        <NavItem to="/login">Sign in</NavItem>
                         <li>
-                            <NavLink to="/register" className="navbar__cta">Get Started</NavLink>
+                            <NavLink to="/register" className="navbar__cta">Get started</NavLink>
                         </li>
                     </ul>
                 }
@@ -240,42 +262,42 @@ export default function NavBar() {
     if (isAdmin) {
         const adminMobileLinks = (
             <ul className="navbar__links">
-                <NavItem to="/admin" end icon="📊">Dashboard</NavItem>
-                <NavItem to="/admin/users" icon="👥">Users & Instructors</NavItem>
+                <NavItem to="/admin" end icon={<LayoutDashboard size={18} />}>Dashboard</NavItem>
+                <NavItem to="/admin/users" icon={<Users size={18} />}>Users & Instructors</NavItem>
                 <NavDropdown
                     title="Career & Skill"
-                    icon="🎯"
+                    icon={<Target size={18} />}
                     items={[
-                        { to: '/admin/careers', label: 'Careers', icon: '🎯' },
-                        { to: '/admin/skills', label: 'Skills', icon: '⚡' },
-                        { to: '/admin/career-skills', label: 'Career Skills', icon: '🔗' },
+                        { to: '/admin/careers', label: 'Careers', icon: <Target size={18} /> },
+                        { to: '/admin/skills', label: 'Skills', icon: <Zap size={18} /> },
+                        { to: '/admin/career-skills', label: 'Career Skills', icon: <Link2 size={18} /> },
                     ]}
                 />
                 <NavDropdown
                     title="Questions"
-                    icon="📝"
+                    icon={<ListChecks size={18} />}
                     items={[
-                        { to: '/admin/discovery', label: 'Discovery Qs', icon: '🔍' },
-                        { to: '/admin/assessment', label: 'Assessment Qs', icon: '📝' },
+                        { to: '/admin/discovery', label: 'Discovery Qs', icon: <Search size={18} /> },
+                        { to: '/admin/assessment', label: 'Assessment Qs', icon: <ListChecks size={18} /> },
                     ]}
                 />
                 <NavDropdown
                     title="Courses"
-                    icon="📚"
+                    icon={<BookOpen size={18} />}
                     items={[
-                        { to: '/admin/courses', label: 'Courses & Lessons', icon: '📚' },
-                        { to: '/admin/reviews', label: 'Course Reviews', icon: '⭐' },
+                        { to: '/admin/courses', label: 'Courses & Lessons', icon: <BookOpen size={18} /> },
+                        { to: '/admin/reviews', label: 'Course Reviews', icon: <Star size={18} /> },
                     ]}
                 />
-                <NavItem to="/admin/certificates" icon="🏆">Certificates</NavItem>
+                <NavItem to="/admin/certificates" icon={<Award size={18} />}>Certificates</NavItem>
                 <li className="navbar__msg-link">
                     <NavLink to="/admin/messages" title="Messages">
-                        <span className="navbar__icon" aria-hidden="true">💬</span>
+                        <span className="navbar__icon" aria-hidden="true"><MessageSquare size={18} /></span>
                         <span className="navbar__link-label">Messages</span>
                         {unreadCount > 0 && <span className="navbar__msg-badge">{unreadCount}</span>}
                     </NavLink>
                 </li>
-                <NavItem to="/admin/skill-exchange" icon="🤝">Skill Exchange</NavItem>
+                <NavItem to="/admin/skill-exchange" icon={<Handshake size={18} />}>Skill Exchange</NavItem>
             </ul>
         )
 
@@ -284,10 +306,10 @@ export default function NavBar() {
                 logo={<BrandLogo to="/admin" badge="Admin" />}
                 links={
                     <ul className="navbar__links">
-                        <NavItem to="/admin" end icon="📊">Dashboard</NavItem>
+                        <NavItem to="/admin" end icon={<LayoutDashboard size={18} />}>Dashboard</NavItem>
                         <li className="navbar__msg-link">
                             <NavLink to="/admin/messages" title="Messages">
-                                <span className="navbar__icon" aria-hidden="true">💬</span>
+                                <span className="navbar__icon" aria-hidden="true"><MessageSquare size={18} /></span>
                                 <span className="navbar__link-label">Messages</span>
                                 {unreadCount > 0 && <span className="navbar__msg-badge">{unreadCount}</span>}
                             </NavLink>
@@ -295,12 +317,12 @@ export default function NavBar() {
                     </ul>
                 }
                 mobileLinks={adminMobileLinks}
-                toolbar={<NotificationBell />}
+                toolbar={<><ThemeToggle /><NotificationBell /></>}
                 userSection={
                     <div className="navbar__user">
                         <div className="navbar__avatar">{user?.name?.charAt(0)?.toUpperCase()}</div>
                         <span className="navbar__username">{user?.name}</span>
-                        <button className="navbar__logout" onClick={handleLogout}>Sign Out</button>
+                        <button className="navbar__logout" onClick={handleLogout}>Sign out</button>
                     </div>
                 }
             />
@@ -313,27 +335,27 @@ export default function NavBar() {
                 logo={<BrandLogo to="/instructor/dashboard" badge="Instructor" badgeClass="navbar__role-badge--instructor" />}
                 links={
                     <ul className="navbar__links">
-                        <NavItem to="/instructor/dashboard" end icon="📊">Dashboard</NavItem>
-                        <NavItem to="/instructor/courses/create" icon="＋">Create Course</NavItem>
-                        <NavItem to="/courses" icon="📚">Explore Catalog</NavItem>
-                        <NavItem to="/skill-exchange" icon="🤝">Skill Exchange</NavItem>
+                        <NavItem to="/instructor/dashboard" end icon={<LayoutDashboard size={18} />}>Dashboard</NavItem>
+                        <NavItem to="/instructor/courses/create" icon={<Plus size={18} />}>Create Course</NavItem>
+                        <NavItem to="/courses" icon={<BookOpen size={18} />}>Explore Catalog</NavItem>
+                        <NavItem to="/skill-exchange" icon={<Handshake size={18} />}>Skill Exchange</NavItem>
                         <li className="navbar__msg-link">
                             <NavLink to="/instructor/dashboard?tab=messages" title="Messages">
-                                <span className="navbar__icon" aria-hidden="true">💬</span>
+                                <span className="navbar__icon" aria-hidden="true"><MessageSquare size={18} /></span>
                                 <span className="navbar__link-label">Messages</span>
                                 {unreadCount > 0 && <span className="navbar__msg-badge">{unreadCount}</span>}
                             </NavLink>
                         </li>
                     </ul>
                 }
-                toolbar={<NotificationBell />}
+                toolbar={<><ThemeToggle /><NotificationBell /></>}
                 userSection={
                     <div className="navbar__user">
                         <Link to="/profile" className="navbar__profile-link" title="View Profile">
                             <div className="navbar__avatar navbar__avatar--instructor">{user?.name?.charAt(0)?.toUpperCase()}</div>
                             <span className="navbar__username">{user?.name}</span>
                         </Link>
-                        <button className="navbar__logout" onClick={handleLogout}>Sign Out</button>
+                        <button className="navbar__logout" onClick={handleLogout}>Sign out</button>
                     </div>
                 }
             />
@@ -345,37 +367,36 @@ export default function NavBar() {
             logo={<BrandLogo to="/dashboard" />}
             links={
                 <ul className="navbar__links">
-                    <NavItem to="/dashboard" icon="🏠">Dashboard</NavItem>
-                    <NavItem to="/onboarding" icon="🎯">Career</NavItem>
+                    <NavItem to="/dashboard" icon={<House size={18} />}>Dashboard</NavItem>
+                    <NavItem to="/roadmap" icon={<Route size={18} />}>Roadmap</NavItem>
                     <NavDropdown
                         title="My Learning"
-                        icon="📖"
+                        icon={<GraduationCap size={18} />}
                         items={[
-                            { to: '/my-learning', label: 'My Courses', icon: '📚', end: true },
-                            { to: '/my-learning?tab=roadmap', label: 'My Roadmap', icon: '🗺️' },
-                            { to: '/my-learning?filter=completed', label: 'Completed', icon: '✅' },
-                            { to: '/my-certificates', label: 'Certificates', icon: '🏆' },
+                            { to: '/my-learning', label: 'My Courses', icon: <GraduationCap size={18} />, end: true },
+                            { to: '/my-learning?filter=completed', label: 'Completed', icon: <CircleCheck size={18} /> },
+                            { to: '/my-certificates', label: 'Certificates', icon: <Award size={18} /> },
                         ]}
                     />
-                    <NavItem to="/courses" icon="📚">Courses</NavItem>
-                    <NavItem to="/skill-exchange" icon="🤝">Skill Exchange</NavItem>
+                    <NavItem to="/courses" icon={<BookOpen size={18} />}>Courses</NavItem>
+                    <NavItem to="/skill-exchange" icon={<Handshake size={18} />}>Skill Exchange</NavItem>
                     <li className="navbar__msg-link">
                         <NavLink to="/chat" title="Messages">
-                            <span className="navbar__icon" aria-hidden="true">💬</span>
+                            <span className="navbar__icon" aria-hidden="true"><MessageSquare size={18} /></span>
                             <span className="navbar__link-label">Messages</span>
                             {unreadCount > 0 && <span className="navbar__msg-badge">{unreadCount}</span>}
                         </NavLink>
                     </li>
                 </ul>
             }
-            toolbar={<NotificationBell />}
+            toolbar={<><ThemeToggle /><NotificationBell /></>}
             userSection={
                 <div className="navbar__user">
                     <Link to="/profile" className="navbar__profile-link" title="View Profile">
                         <div className="navbar__avatar">{user?.name?.charAt(0)?.toUpperCase()}</div>
                         <span className="navbar__username">{user?.name}</span>
                     </Link>
-                    <button className="navbar__logout" onClick={handleLogout}>Sign Out</button>
+                    <button className="navbar__logout" onClick={handleLogout}>Sign out</button>
                 </div>
             }
         />

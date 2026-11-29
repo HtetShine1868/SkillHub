@@ -84,8 +84,8 @@ export default function Login() {
 
     return (
         <AuthLayout
-            title="Welcome back 👋"
-            subtitle="Continue your SkillHub journey."
+            title="Welcome back"
+            subtitle="Sign in to pick up where you left off."
         >
 
             {error && (
@@ -131,8 +131,8 @@ export default function Login() {
                 >
 
                     {loading
-                        ? "Signing in..."
-                        : "Sign In"
+                        ? "Signing in"
+                        : "Sign in"
                     }
 
                 </button>

@@ -39,6 +39,7 @@ public class User {
     )
     private String email;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(length = 255)
     private String password;
 
@@ -46,6 +47,7 @@ public class User {
     @Column(nullable = false, length = 20)
     private AuthProvider provider;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(length = 255)
     private String providerId;
 

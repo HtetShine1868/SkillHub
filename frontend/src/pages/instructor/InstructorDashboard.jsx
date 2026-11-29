@@ -19,7 +19,7 @@ export default function InstructorDashboard() {
     published: 0,
     rejected: 0,
     totalStudents: 0,
-    avgRating: 4.8
+    avgRating: 0
   })
   const [courses, setCourses] = useState([])
   const [tab, setTab] = useState(initialTab) // 'ALL' | 'PUBLISHED' | 'PENDING_APPROVAL' | 'DRAFT' | 'REJECTED' | 'MESSAGES'
@@ -49,7 +49,7 @@ export default function InstructorDashboard() {
         published: sData?.published ?? sData?.publishedCount ?? 0,
         rejected: sData?.rejected ?? sData?.rejectedCount ?? 0,
         totalStudents: sData?.totalStudents ?? sData?.totalEnrollments ?? 0,
-        avgRating: sData?.avgRating ?? sData?.averageRating ?? 4.8
+        avgRating: sData?.avgRating ?? sData?.averageRating ?? 0
       })
       setCourses(Array.isArray(cData) ? cData : [])
     } catch (err) {
@@ -101,11 +101,11 @@ export default function InstructorDashboard() {
           position: 'fixed',
           top: '80px',
           right: '24px',
-          background: 'linear-gradient(135deg, #0284c7, #6366f1)',
-          color: '#fff',
+          background: 'linear-gradient(135deg, var(--brand-strong), var(--brand-strong))',
+          color: 'var(--on-brand)',
           padding: '12px 20px',
           borderRadius: '12px',
-          boxShadow: '0 8px 30px rgba(0,0,0,0.5)',
+          boxShadow: '0 8px 30px color-mix(in srgb, var(--shadow-ink) 18%, transparent)',
           zIndex: 9999,
           fontWeight: 600,
           animation: 'fadeIn 0.3s'
@@ -125,7 +125,7 @@ export default function InstructorDashboard() {
           <div className="inst-dash__header-actions">
             <button
               className={`inst-dash__create-btn ${tab === 'MESSAGES' ? 'inst-dash__create-btn--active' : ''}`}
-              style={{ background: tab === 'MESSAGES' ? 'linear-gradient(135deg, #38bdf8, #818cf8)' : undefined }}
+              style={{ background: tab === 'MESSAGES' ? 'linear-gradient(135deg, var(--on-brand), var(--on-brand))' : undefined }}
               onClick={() => handleTabChange(tab === 'MESSAGES' ? 'ALL' : 'MESSAGES')}
             >
               💬 {tab === 'MESSAGES' ? 'View Courses Studio' : 'Student Messages Inbox'}
@@ -160,7 +160,7 @@ export default function InstructorDashboard() {
             onClick={() => handleTabChange('PUBLISHED')}
           >
             <div className="inst-dash__stat-icon">🚀</div>
-            <span className="inst-dash__stat-value" style={{ color: '#34d399' }}>{stats.published}</span>
+            <span className="inst-dash__stat-value" style={{ color: 'var(--success-text)' }}>{stats.published}</span>
             <span className="inst-dash__stat-label">Published</span>
           </div>
           <div
@@ -169,7 +169,7 @@ export default function InstructorDashboard() {
             onClick={() => handleTabChange('PENDING_APPROVAL')}
           >
             <div className="inst-dash__stat-icon">⏳</div>
-            <span className="inst-dash__stat-value" style={{ color: '#fbbf24' }}>{stats.pending}</span>
+            <span className="inst-dash__stat-value" style={{ color: 'var(--warning-text)' }}>{stats.pending}</span>
             <span className="inst-dash__stat-label">Pending Review</span>
           </div>
           <div
@@ -178,7 +178,7 @@ export default function InstructorDashboard() {
             onClick={() => handleTabChange('DRAFT')}
           >
             <div className="inst-dash__stat-icon">📝</div>
-            <span className="inst-dash__stat-value" style={{ color: '#cbd5e1' }}>{stats.drafts}</span>
+            <span className="inst-dash__stat-value" style={{ color: 'var(--text)' }}>{stats.drafts}</span>
             <span className="inst-dash__stat-label">Drafts</span>
           </div>
           <div
@@ -187,7 +187,7 @@ export default function InstructorDashboard() {
             onClick={() => handleTabChange('MESSAGES')}
           >
             <div className="inst-dash__stat-icon">💬</div>
-            <span className="inst-dash__stat-value" style={{ color: '#38bdf8' }}>Inbox</span>
+            <span className="inst-dash__stat-value" style={{ color: 'var(--brand-text)' }}>Inbox</span>
             <span className="inst-dash__stat-label">Student Messages</span>
           </div>
           <div className="inst-dash__stat-card">
@@ -232,9 +232,9 @@ export default function InstructorDashboard() {
           <button
             className={`inst-dash__tab-btn ${tab === 'MESSAGES' ? 'inst-dash__tab-btn--active' : ''}`}
             style={{
-              background: tab === 'MESSAGES' ? 'rgba(56, 189, 248, 0.2)' : undefined,
-              borderColor: tab === 'MESSAGES' ? '#38bdf8' : undefined,
-              color: tab === 'MESSAGES' ? '#38bdf8' : undefined
+              background: tab === 'MESSAGES' ? 'color-mix(in srgb, var(--brand-text) 20%, transparent)' : undefined,
+              borderColor: tab === 'MESSAGES' ? 'var(--brand-text)' : undefined,
+              color: tab === 'MESSAGES' ? 'var(--brand-text)' : undefined
             }}
             onClick={() => handleTabChange('MESSAGES')}
           >
@@ -252,7 +252,7 @@ export default function InstructorDashboard() {
           <>
             {/* Loading */}
             {loading && (
-              <div style={{ textAlign: 'center', padding: '60px', color: '#38bdf8' }}>
+              <div style={{ textAlign: 'center', padding: '60px', color: 'var(--brand-text)' }}>
                 <p>⏳ Loading your courses...</p>
               </div>
             )}
@@ -262,13 +262,13 @@ export default function InstructorDashboard() {
               <div style={{
                 textAlign: 'center',
                 padding: '60px 24px',
-                background: 'rgba(255, 255, 255, 0.02)',
+                background: 'var(--surface)',
                 borderRadius: '20px',
-                border: '1px solid rgba(255, 255, 255, 0.06)'
+                border: '1px solid var(--border)'
               }}>
                 <div style={{ fontSize: '48px', marginBottom: '16px' }}>📚</div>
-                <h3 style={{ color: '#f8fafc', margin: '0 0 8px' }}>No courses in this status</h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.95rem', maxWidth: '460px', margin: '0 auto 24px' }}>
+                <h3 style={{ color: 'var(--text-strong)', margin: '0 0 8px' }}>No courses in this status</h3>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', maxWidth: '460px', margin: '0 auto 24px' }}>
                   Create a new course or switch tabs to see your other courses.
                 </p>
                 <button
@@ -299,7 +299,7 @@ export default function InstructorDashboard() {
                           <span className={`inst-dash__status-badge inst-dash__status-badge--${statusClass === 'pending_approval' ? 'pending' : statusClass}`}>
                             {statusLabel}
                           </span>
-                          <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                             {course.durationHours || 4} hrs · {course.difficulty}
                           </span>
                         </div>

@@ -1,7 +1,9 @@
 import axiosClient from "../api/axiosClient";
 
-export const generateRoadmap = async (careerId, confirm = false) => {
-  const response = await axiosClient.post(`/api/roadmap/generate?careerId=${careerId}&confirm=${confirm}`);
+export const generateRoadmap = async (careerId, confirm = false, track) => {
+  const response = await axiosClient.post('/api/roadmap/generate', null, {
+    params: { careerId, confirm, track },
+  });
   return response.data;
 };
 
