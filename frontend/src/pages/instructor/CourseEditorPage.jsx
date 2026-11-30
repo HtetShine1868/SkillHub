@@ -14,6 +14,17 @@ const DEFAULT_SKILLS = [
   'Spring Security', 'Docker', 'React', 'Python', 'Git', 'JavaScript', 'HTML', 'CSS'
 ]
 
+// Number fields keep the typed text in state so they can be emptied while editing.
+// They are converted to numbers only when the course is saved.
+const stripLeadingZeros = (value) => value.replace(/^0+(?=\d)/, '')
+const toNumberOrNull = (value) => (value === '' || value == null ? null : Number(value))
+
+const toCoursePayload = (course) => ({
+  ...course,
+  durationHours: toNumberOrNull(course.durationHours),
+  lessons: course.lessons.map(l => ({ ...l, estimatedMinutes: toNumberOrNull(l.estimatedMinutes) }))
+})
+
 export default function CourseEditorPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -207,9 +218,9 @@ export default function CourseEditorPage() {
     setSaving(true)
     try {
       if (isEditing) {
-        await updateInstructorCourse(id, courseData)
+        await updateInstructorCourse(id, toCoursePayload(courseData))
       } else {
-        await createInstructorCourse(courseData)
+        await createInstructorCourse(toCoursePayload(courseData))
       }
       navigate('/instructor/dashboard')
     } catch {
@@ -241,9 +252,9 @@ export default function CourseEditorPage() {
     try {
       let targetId = id
       if (isEditing) {
-        await updateInstructorCourse(id, courseData)
+        await updateInstructorCourse(id, toCoursePayload(courseData))
       } else {
-        const created = await createInstructorCourse(courseData)
+        const created = await createInstructorCourse(toCoursePayload(courseData))
         targetId = created.id
       }
       await submitCourseForApproval(targetId)
@@ -377,8 +388,8 @@ export default function CourseEditorPage() {
                   min="1"
                   max="120"
                   className="course-editor__input"
-                  value={courseData.durationHours}
-                  onChange={e => setCourseData({ ...courseData, durationHours: Number(e.target.value) })}
+                  value={courseData.durationHours ?? ''}
+                  onChange={e => setCourseData({ ...courseData, durationHours: stripLeadingZeros(e.target.value) })}
                 />
               </div>
 
@@ -492,8 +503,8 @@ export default function CourseEditorPage() {
                       min="5"
                       max="180"
                       className="course-editor__input"
-                      value={lesson.estimatedMinutes}
-                      onChange={e => updateLesson(idx, 'estimatedMinutes', Number(e.target.value))}
+                      value={lesson.estimatedMinutes ?? ''}
+                      onChange={e => updateLesson(idx, 'estimatedMinutes', stripLeadingZeros(e.target.value))}
                     />
                   </div>
                 </div>

@@ -64,6 +64,11 @@
     pointer-events: none;
 }
 
+/* Only needed on small screens, see the media query below */
+.dual-floating-spacer {
+    display: none;
+}
+
 /* Stacked FAB Buttons */
 .dual-floating-buttons {
     display: flex;
@@ -691,7 +696,7 @@
 @media (max-width: 600px) {
     .dual-chat-panel {
         right: 12px;
-        bottom: calc(110px + env(safe-area-inset-bottom));
+        bottom: calc(76px + env(safe-area-inset-bottom));
         width: calc(100% - 24px);
         max-width: calc(100% - 24px);
         height: min(480px, calc(100svh - 180px));
@@ -700,8 +705,38 @@
         right: 16px;
         bottom: calc(16px + env(safe-area-inset-bottom));
     }
+    /* Compact icon-only buttons in a single row */
+    .dual-floating-buttons {
+        flex-direction: row;
+    }
     .dual-fab-btn {
-        padding: 8px 16px;
-        font-size: 0.82rem;
+        position: relative;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        justify-content: center;
+    }
+    /* Visually hidden, still read by screen readers */
+    .dual-fab-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .dual-fab-sparkle {
+        display: none;
+    }
+    .dual-fab-online-dot,
+    .dual-unread-badge {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+    .dual-floating-spacer {
+        display: block;
+        flex-shrink: 0;
+        height: calc(76px + env(safe-area-inset-bottom));
     }
 }

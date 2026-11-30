@@ -125,26 +125,23 @@ export default function InstructorDashboard() {
           <div className="inst-dash__header-actions">
             <button
               className={`inst-dash__create-btn ${tab === 'MESSAGES' ? 'inst-dash__create-btn--active' : ''}`}
-              style={{ background: tab === 'MESSAGES' ? 'linear-gradient(135deg, var(--on-brand), var(--on-brand))' : undefined }}
               onClick={() => handleTabChange(tab === 'MESSAGES' ? 'ALL' : 'MESSAGES')}
             >
               💬 {tab === 'MESSAGES' ? 'View Courses Studio' : 'Student Messages Inbox'}
             </button>
 
-            {tab !== 'MESSAGES' && (
-              <button
-                id="btn-create-course-header"
-                className="inst-dash__create-btn"
-                onClick={() => navigate('/instructor/courses/create')}
-              >
-                <span>+</span> Create New Course
-              </button>
-            )}
+            <button
+              id="btn-create-course-header"
+              className="inst-dash__create-btn"
+              onClick={() => navigate('/instructor/courses/create')}
+            >
+              <span>+</span> Create New Course
+            </button>
           </div>
         </div>
 
-        {/* Metric Cards */}
-        <div className="inst-dash__stats-grid">
+        {/* Metric Cards (hidden in the inbox so the conversations are visible without scrolling) */}
+        {tab !== 'MESSAGES' && <div className="inst-dash__stats-grid">
           <div
             className="inst-dash__stat-card"
             style={{ cursor: 'pointer' }}
@@ -195,7 +192,7 @@ export default function InstructorDashboard() {
             <span className="inst-dash__stat-value">{(stats?.totalStudents ?? 0).toLocaleString()}</span>
             <span className="inst-dash__stat-label">Enrolled Learners</span>
           </div>
-        </div>
+        </div>}
 
         {/* Navigation Tabs */}
         <div className="inst-dash__tabs">

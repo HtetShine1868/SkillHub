@@ -291,6 +291,9 @@ export default function DualFloatingChat({ courseId, courseTitle, lessonTitle, l
     const showInstPanel = embedded ? embeddedTab === 'INSTRUCTOR' : instOpen
 
     return (
+        <>
+        {/* Reserves room on small screens so the floating buttons never cover the end of the page */}
+        {!embedded && <div className="dual-floating-spacer" aria-hidden="true" />}
         <div className={embedded ? 'dual-embedded-chat' : 'dual-floating-wrapper'} data-lesson-help={embedded ? 'true' : undefined}>
             {/* Global Notification Toast */}
             {toastNotify && (
@@ -563,5 +566,6 @@ export default function DualFloatingChat({ courseId, courseTitle, lessonTitle, l
                 </button>
             </div>}
         </div>
+        </>
     )
 }
