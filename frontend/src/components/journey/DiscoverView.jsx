@@ -8,6 +8,7 @@ import useLoad from './useLoad'
 const toFlowQuestion = (q) => ({
   id: q.id,
   text: q.question,
+  tag: q.section,
   options: (q.options || []).map((option, index) => ({
     value: index,
     label: option.label,

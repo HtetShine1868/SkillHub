@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node --test src/utils/lessonMarkdown.test.js",
+    "test": "node --test src/utils/lessonMarkdown.test.js src/utils/skillCheck.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

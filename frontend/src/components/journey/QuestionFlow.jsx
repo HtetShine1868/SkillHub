@@ -3,13 +3,15 @@ import { ArrowLeft, Check } from 'lucide-react'
 
 /**
  * One question at a time. Number keys choose, Enter continues.
- * questions: [{ id, text, tag, options: [{ value, label, description }] }]
+ * questions: [{ id, text, tag, options: [{ value, label, description }], skipIf?(answers) }]
  */
-export default function QuestionFlow({ title, questions, onSubmit, onExit, submitLabel, busy, error }) {
+export default function QuestionFlow({ title, questions: allQuestions, onSubmit, onExit, submitLabel, busy, error }) {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState({})
   const headingRef = useRef(null)
 
+  // Skips depend on earlier answers only, so the current position stays valid.
+  const questions = allQuestions.filter((q) => !q.skipIf?.(answers))
   const question = questions[index]
   const selected = answers[question.id]
   const answered = selected !== undefined
@@ -62,7 +64,7 @@ export default function QuestionFlow({ title, questions, onSubmit, onExit, submi
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={questions.length}
-        aria-valuenow={Object.keys(answers).length}
+        aria-valuenow={questions.filter((q) => answers[q.id] !== undefined).length}
         aria-label="Questions answered"
       >
         {questions.map((q, i) => (

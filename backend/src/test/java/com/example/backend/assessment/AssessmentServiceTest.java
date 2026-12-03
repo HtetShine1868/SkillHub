@@ -1,5 +1,6 @@
 package com.example.backend.assessment;
 
+import com.example.backend.assessment.dto.AssessmentQuestionResponse;
 import com.example.backend.assessment.dto.AssessmentResultResponse;
 import com.example.backend.assessment.dto.AssessmentSubmitRequest;
 import com.example.backend.career.Career;
@@ -84,6 +85,53 @@ class AssessmentServiceTest {
                 service.submitAssessment(user, new AssessmentSubmitRequest(1L, Map.of("100", "2")));
 
         assertThat(result.overallScore()).isEqualTo(40.0);
+    }
+
+    private static AssessmentQuestion knowledge(long id, Skill skill, int difficulty, int order) {
+        return AssessmentQuestion.builder().id(id).skill(skill).type("KNOWLEDGE")
+                .difficulty(difficulty).orderIndex(order).correctAnswer("A").build();
+    }
+
+    @Test
+    void eachSkillGetsASelfRatingThenOneQuestionPerDifficulty() {
+        when(questions.findBySkillId(1L)).thenReturn(List.of(
+                knowledge(1, java, 1, 5), knowledge(2, java, 1, 0), knowledge(3, java, 2, 6),
+                knowledge(4, java, 3, 0), knowledge(5, java, 2, 0),
+                AssessmentQuestion.builder().id(9L).skill(java).type("SELF_REPORTED").orderIndex(1).build()));
+
+        assertThat(service.getQuestionsForCareer(1L))
+                .extracting(AssessmentQuestionResponse::id)
+                .containsExactly(9L, 2L, 5L, 4L);
+    }
+
+    @Test
+    void missingDifficultiesAreFilledWithOtherQuestions() {
+        when(questions.findBySkillId(1L)).thenReturn(List.of(
+                knowledge(1, java, 1, 1), knowledge(2, java, 1, 2), knowledge(3, java, 1, 3), knowledge(4, java, 1, 4)));
+
+        assertThat(service.getQuestionsForCareer(1L))
+                .extracting(AssessmentQuestionResponse::id)
+                .containsExactly(1L, 2L, 3L);
+    }
+
+    /** Levels for a Java answer set: "A" is right, anything else (including SKIP) is wrong. */
+    private int javaLevel(String self, String easy, String medium, String hard) {
+        when(questions.findAll()).thenReturn(List.of(
+                AssessmentQuestion.builder().id(100L).skill(java).type("SELF_REPORTED").build(),
+                knowledge(1, java, 1, 1), knowledge(2, java, 2, 2), knowledge(3, java, 3, 3)));
+        return service.submitAssessment(user, new AssessmentSubmitRequest(1L,
+                        Map.of("100", self, "1", easy, "2", medium, "3", hard)))
+                .skillResults().get(0).level();
+    }
+
+    @Test
+    void levelsFollowWhatTheLearnerCanAnswer() {
+        assertThat(javaLevel("0", "SKIP", "SKIP", "SKIP")).isZero();
+        assertThat(javaLevel("1", "A", "SKIP", "SKIP")).isEqualTo(1);
+        assertThat(javaLevel("2", "A", "A", "SKIP")).isEqualTo(2);
+        assertThat(javaLevel("3", "A", "SKIP", "A")).isEqualTo(3);
+        assertThat(javaLevel("4", "A", "A", "A")).isEqualTo(5);
+        assertThat(javaLevel("4", "SKIP", "SKIP", "SKIP")).isEqualTo(1);
     }
 
     @Test

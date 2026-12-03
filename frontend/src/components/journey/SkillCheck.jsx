@@ -3,29 +3,10 @@ import { Check, Route } from 'lucide-react'
 import { getAssessmentQuestions, submitAssessment } from '../../services/assessmentService'
 import { getCareerById } from '../../services/careerService'
 import { errorMessage, LEVEL_NAMES } from '../../utils/labels'
+import { completeAnswers, toSkillQuestions } from '../../utils/skillCheck'
 import StateMessage from '../StateMessage'
 import QuestionFlow from './QuestionFlow'
 import useLoad from './useLoad'
-
-function parseOptions(json) {
-  try {
-    return JSON.parse(json) || []
-  } catch {
-    return []
-  }
-}
-
-// Self-rating options carry { value, label }; knowledge options carry { optionKey, text }.
-const toFlowQuestion = (q) => ({
-  id: q.id,
-  text: q.question,
-  tag: q.skillName,
-  options: parseOptions(q.optionsJson).map((option) => (
-    option.optionKey
-      ? { value: String(option.optionKey), label: option.text }
-      : { value: String(option.value), label: option.label, description: option.description }
-  )),
-})
 
 /** Career skill quiz, then a clear picture of where the learner stands. */
 export default function SkillCheck({ careerId, onExit, onBuild, busy }) {
@@ -42,7 +23,7 @@ export default function SkillCheck({ careerId, onExit, onBuild, busy }) {
     setSaving(true)
     setError(null)
     try {
-      setResult(await submitAssessment(careerId, answers))
+      setResult(await submitAssessment(careerId, completeAnswers(toSkillQuestions(loaded.data[1]), answers)))
     } catch (err) {
       setError(errorMessage(err, 'Your answers were not saved. Try again.'))
     } finally {
@@ -64,7 +45,7 @@ export default function SkillCheck({ careerId, onExit, onBuild, busy }) {
   }
 
   const [career, rawQuestions] = loaded.data
-  const questions = (rawQuestions || []).map(toFlowQuestion).filter((q) => q.options.length)
+  const questions = toSkillQuestions(rawQuestions)
 
   if (!questions.length) {
     return (

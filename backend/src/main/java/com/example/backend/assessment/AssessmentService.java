@@ -26,10 +26,13 @@ public class AssessmentService {
     private final SkillRepository skillRepository;
     private final ObjectMapper objectMapper;
 
+    private static final int SKILLS_PER_CHECK = 5;
+    private static final int KNOWLEDGE_PER_SKILL = 3;
+
     /**
-     * Builds a career-specific skill test: self-rating plus knowledge questions
-     * for the most important required skills, so recommendations and roadmaps
-     * reflect measured ability instead of only self-report.
+     * Builds a career-specific skill test for the most important required skills:
+     * a self-rating, then knowledge questions from easy to hard, so recommendations
+     * and roadmaps reflect measured ability instead of only self-report.
      */
     public List<AssessmentQuestionResponse> getQuestionsForCareer(Long careerId) {
         List<CareerSkill> requiredSkills = new ArrayList<>(careerSkillRepository.findByCareerId(careerId));
@@ -40,8 +43,11 @@ public class AssessmentService {
         int skillsCovered = 0;
 
         for (CareerSkill cs : requiredSkills) {
-            if (cs.getSkill() == null || skillsCovered >= 6 || questions.size() >= 12) {
+            if (skillsCovered >= SKILLS_PER_CHECK) {
                 break;
+            }
+            if (cs.getSkill() == null) {
+                continue;
             }
 
             List<AssessmentQuestion> skillQs = questionRepository.findBySkillId(cs.getSkill().getId());
@@ -50,12 +56,10 @@ public class AssessmentService {
                     .min(byOrder())
                     .orElse(null);
 
-            int knowledgeLimit = skillsCovered < 4 ? 2 : 1;
-            List<AssessmentQuestion> knowledge = skillQs.stream()
+            List<AssessmentQuestion> knowledge = pickAcrossDifficulties(skillQs.stream()
                     .filter(q -> !isExperienceQuestion(q.getType()))
                     .sorted(byOrder())
-                    .limit(knowledgeLimit)
-                    .toList();
+                    .toList());
 
             boolean added = false;
             if (self != null && usedIds.add(self.getId())) {
@@ -63,7 +67,6 @@ public class AssessmentService {
                 added = true;
             }
             for (AssessmentQuestion kq : knowledge) {
-                if (questions.size() >= 12) break;
                 if (usedIds.add(kq.getId())) {
                     questions.add(toResponse(kq));
                     added = true;
@@ -75,6 +78,26 @@ public class AssessmentService {
         }
 
         return questions;
+    }
+
+    /** One question per difficulty where possible, topped up with others, easiest first. */
+    private static List<AssessmentQuestion> pickAcrossDifficulties(List<AssessmentQuestion> ordered) {
+        Map<Integer, AssessmentQuestion> onePerDifficulty = new LinkedHashMap<>();
+        ordered.forEach(q -> onePerDifficulty.putIfAbsent(difficultyOf(q), q));
+
+        List<AssessmentQuestion> picked = new ArrayList<>(onePerDifficulty.values().stream()
+                .limit(KNOWLEDGE_PER_SKILL)
+                .toList());
+        for (AssessmentQuestion q : ordered) {
+            if (picked.size() >= KNOWLEDGE_PER_SKILL) break;
+            if (!picked.contains(q)) picked.add(q);
+        }
+        picked.sort(Comparator.comparingInt(AssessmentService::difficultyOf));
+        return picked;
+    }
+
+    private static int difficultyOf(AssessmentQuestion q) {
+        return q.getDifficulty() != null ? q.getDifficulty() : 1;
     }
 
     private static Comparator<CareerSkill> byImportance() {
@@ -191,6 +214,10 @@ public class AssessmentService {
             if (weightedTotal > 0) {
                 double pct = (weightedCorrect / weightedTotal) * 100.0;
                 assessmentLevel = convertScoreToLevel(pct);
+                // Answering something correctly is never "no knowledge", even if it was only the easy one.
+                if (weightedCorrect > 0) {
+                    assessmentLevel = Math.max(1, assessmentLevel);
+                }
             }
 
             // Calculate final skill level (spec §15)

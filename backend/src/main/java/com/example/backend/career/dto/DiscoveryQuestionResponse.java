@@ -7,7 +7,8 @@ public record DiscoveryQuestionResponse(
         Long id,
         String question,
         Integer orderIndex,
-        List<DiscoveryOptionResponse> options
+        List<DiscoveryOptionResponse> options,
+        String section
 ) {
     public record DiscoveryOptionResponse(
             Integer index,

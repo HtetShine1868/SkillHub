@@ -36,6 +36,10 @@ public class CareerDiscoveryQuestion {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String question;
 
+    /** Short group heading shown above the question. Optional. */
+    @Column(length = 60)
+    private String section;
+
     /**
      * JSON array of options. Each option has label, description, and a weights map (careerId -> score).
      */

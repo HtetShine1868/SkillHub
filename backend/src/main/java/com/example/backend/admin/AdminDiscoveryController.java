@@ -35,7 +35,7 @@ public class AdminDiscoveryController {
                 log.warn("Failed to parse optionsJson for discovery question id={}", q.getId());
             }
         }
-        return new DiscoveryQuestionResponse(q.getId(), q.getQuestion(), q.getOrderIndex(), options);
+        return new DiscoveryQuestionResponse(q.getId(), q.getQuestion(), q.getOrderIndex(), options, q.getSection());
     }
 
     @GetMapping

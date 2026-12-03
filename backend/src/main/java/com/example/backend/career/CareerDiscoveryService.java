@@ -121,7 +121,7 @@ public class CareerDiscoveryService {
     private DiscoveryQuestionResponse toQuestionResponse(CareerDiscoveryQuestion q) {
 
         List<DiscoveryOptionResponse> options = parseOptions(q.getOptionsJson());
-        return new DiscoveryQuestionResponse(q.getId(), q.getQuestion(), q.getOrderIndex(), options);
+        return new DiscoveryQuestionResponse(q.getId(), q.getQuestion(), q.getOrderIndex(), options, q.getSection());
     }
 
 

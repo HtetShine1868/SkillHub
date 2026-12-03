@@ -16,6 +16,8 @@ import com.example.backend.user.entity.AuthProvider;
 import com.example.backend.user.entity.Role;
 import com.example.backend.user.entity.User;
 import com.example.backend.user.repository.UserRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -25,7 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 
 @Component
 @RequiredArgsConstructor
@@ -45,6 +50,7 @@ public class DataInitializer implements CommandLineRunner {
     private final ProjectRepository projectRepository;
     private final JoinRequestRepository joinRequestRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ObjectMapper objectMapper;
     private final org.springframework.jdbc.core.JdbcTemplate jdbcTemplate;
 
     @Override
@@ -263,7 +269,7 @@ public class DataInitializer implements CommandLineRunner {
         seedCareerSkill(cUx, sJS, 3, 0.6);
         seedCareerSkill(cUx, sReact, 2, 0.45);
 
-        replaceInterestDiscoveryQuestions(
+        replaceDiscoveryQuestions(
                 cBackend, cFrontend, cFullStack, cData, cDevOps, cCloud, cMLEng, cMobile,
                 cQa, cSecurity, cAnalyst, cUx
         );
@@ -291,7 +297,7 @@ public class DataInitializer implements CommandLineRunner {
 
             // Spring Boot
             seedAssessmentQuestionIfMissing(sSpring, "Rate your experience with Spring Boot REST development.", "SELF_REPORTED",
-                "[{\"label\":\"Never used it\",\"description\":\"I'm new to Spring Boot\",\"value\":1}," +
+                "[{\"label\":\"Just starting\",\"description\":\"I've seen some examples\",\"value\":1}," +
                  "{\"label\":\"Basic\",\"description\":\"I can create simple controllers and endpoints\",\"value\":2}," +
                  "{\"label\":\"Intermediate\",\"description\":\"I use JPA, Security, and service layers\",\"value\":3}," +
                  "{\"label\":\"Advanced\",\"description\":\"I build production microservices with custom configs\",\"value\":4}]",
@@ -750,6 +756,9 @@ public class DataInitializer implements CommandLineRunner {
              "{\"optionKey\":\"D\",\"text\":\"To convert Python code into SQL\"}]",
             "B", 2, 69);
 
+        seedDetailedSkillQuestions();
+        relabelSpringBeginnerRating(sSpring);
+
         // ===================== COURSES & LESSONS =====================
         Course c1 = seedCourse("Java & Spring Boot Core", "Engineering",
                 "Master enterprise Java 17, Spring Boot 3 microservice fundamentals, REST APIs, and Spring Data JPA from scratch to production.", "Intermediate", 12, 4.8, 342);
@@ -1187,127 +1196,70 @@ public class DataInitializer implements CommandLineRunner {
         }
     }
 
-    private void replaceInterestDiscoveryQuestions(
-            Career backend, Career frontend, Career fullStack, Career data,
-            Career devops, Career cloud, Career ml, Career mobile,
-            Career qa, Career security, Career analyst, Career ux
-    ) {
-        Long be = backend.getId();
-        Long fe = frontend.getId();
-        Long fs = fullStack.getId();
-        Long ds = data.getId();
-        Long dv = devops.getId();
-        Long cl = cloud.getId();
-        Long mlId = ml.getId();
-        Long mo = mobile.getId();
-        Long qaId = qa.getId();
-        Long sec = security.getId();
-        Long an = analyst.getId();
-        Long uxId = ux.getId();
-
+    /**
+     * Replaces the stored career quiz with {@link DiscoveryQuestionBank}.
+     * Careers are passed in the order of {@link DiscoveryQuestionBank.Path}.
+     */
+    private void replaceDiscoveryQuestions(Career... careers) {
         discoveryQuestionRepository.deleteAll();
         discoveryQuestionRepository.flush();
 
-        seedDiscoveryQuestion(
-            "What kind of Saturday project would you actually enjoy?", 1,
-            opts(
-                opt("Fix or automate something so it just works", "You like hidden problems and reliable results", be, 5, dv, 4, cl, 3, fs, 2),
-                opt("Redesign how an app or space looks and feels", "You care about first impressions and ease of use", fe, 5, mo, 4, uxId, 5),
-                opt("Dig into numbers or a mystery and explain what you found", "You enjoy patterns, evidence, and stories", ds, 5, mlId, 4, an, 5),
-                opt("Build a small thing a friend can try end to end", "You like owning the whole idea-to-result path", fs, 5, mo, 3, be, 2),
-                opt("Set up gadgets, networks, or a home lab", "You like systems, tools, and making environments work", cl, 5, dv, 4, sec, 3)
-            )
-        );
-        seedDiscoveryQuestion(
-            "Which problem sounds most interesting to solve?", 2,
-            opts(
-                opt("An app crashes only for some users", "You enjoy reproducing bugs and proving what broke", qaId, 5, be, 3, fs, 2),
-                opt("A login page feels confusing and crowded", "You care about clarity and first impressions", uxId, 5, fe, 4, mo, 2),
-                opt("A dashboard number does not match last week's report", "You want the truth in the data", an, 5, ds, 4),
-                opt("A server was left open to the internet", "You think about risk and who can get in", sec, 5, cl, 3, dv, 2),
-                opt("A model predicts the wrong customers", "You want to improve how systems learn", mlId, 5, ds, 3)
-            )
-        );
-        seedDiscoveryQuestion(
-            "When you learn something new, what do you want to do with it first?", 3,
-            opts(
-                opt("Build an API or service someone else can call", "You like useful building blocks", be, 5, fs, 3),
-                opt("Put it on a phone or in a polished screen", "You want people to touch it", mo, 5, fe, 4, uxId, 3),
-                opt("See if a dataset or model agrees with it", "You test ideas against evidence", ds, 4, mlId, 5, an, 4),
-                opt("Use it to lock down or monitor a system", "You apply knowledge to protection", sec, 5, cl, 3, dv, 3),
-                opt("Write a checklist so the team can repeat it", "You like quality that scales", qaId, 5, dv, 3)
-            )
-        );
-        seedDiscoveryQuestion(
-            "What would you rather spend most of a workday producing?", 4,
-            opts(
-                opt("APIs, data models, and server-side rules", "You like the engine that other features depend on", be, 5, fs, 3, qaId, 2),
-                opt("Screens, layouts, and interactions people can see", "Visible product work is more satisfying", fe, 5, mo, 4, uxId, 4, fs, 2),
-                opt("Charts, reports, or model results that change a decision", "You want evidence that people can act on", an, 5, ds, 5, mlId, 4),
-                opt("Pipelines, cloud setups, or access controls", "You like the platform the product runs on", dv, 5, cl, 5, sec, 4),
-                opt("Test cases, bug reports, and release checklists", "You want proof that the product is safe to ship", qaId, 5, be, 2, dv, 2)
-            )
-        );
-        seedDiscoveryQuestion(
-            "Which tradeoff would you rather be responsible for?", 5,
-            opts(
-                opt("Ship a feature faster vs keep the server strictly correct", "You live in backend quality and API contracts", be, 5, fs, 3, qaId, 3),
-                opt("Make it look great vs keep the interface fast and simple", "You own visual polish and usability", fe, 5, mo, 4, uxId, 4),
-                opt("Make a model more accurate vs keep it explainable", "You care about prediction quality and trust", mlId, 5, ds, 4, an, 2),
-                opt("Deploy many times a day vs never break production", "You own delivery, uptime, and process", dv, 5, cl, 4, qaId, 3),
-                opt("Make access convenient vs lock down who can get in", "You think in risk, permissions, and trust", sec, 5, cl, 3, dv, 2)
-            )
-        );
-        seedDiscoveryQuestion(
-            "If a new product team formed tomorrow, which seat would you claim?", 6,
-            opts(
-                opt("I'll own the APIs, database, and server logic", "Backend building blocks are your home", be, 5, fs, 3),
-                opt("I'll own the web interface users see in a browser", "Frontend product work is the seat you want", fe, 5, fs, 3, uxId, 2),
-                opt("I'll own the iOS or Android app", "Mobile is where you want to ship", mo, 5, fe, 2, uxId, 2),
-                opt("I'll own experiments, models, or the data story", "You want insight work, not only feature tickets", ds, 5, mlId, 5, an, 4),
-                opt("I'll own quality, deploys, cloud, or security", "You want the system to stay safe and reliable", qaId, 4, dv, 5, cl, 5, sec, 5)
-            )
-        );
-    }
-
-    private String opt(String label, String description, Object... weightPairs) {
-        StringBuilder weights = new StringBuilder("{");
-        for (int i = 0; i < weightPairs.length; i += 2) {
-            if (i > 0) {
-                weights.append(',');
-            }
-            weights.append('"').append(weightPairs[i]).append("\":").append(weightPairs[i + 1]);
+        int order = 1;
+        for (DiscoveryQuestionBank.Question question : DiscoveryQuestionBank.questions()) {
+            discoveryQuestionRepository.save(CareerDiscoveryQuestion.builder()
+                    .section(question.section())
+                    .question(question.text())
+                    .orderIndex(order++)
+                    .optionsJson(discoveryOptionsJson(objectMapper, question,
+                            path -> careers[path.ordinal()].getId()))
+                    .build());
         }
-        weights.append('}');
-        return "{\"label\":\"" + escapeJson(label) + "\",\"description\":\"" + escapeJson(description)
-                + "\",\"weights\":" + weights + "}";
     }
 
-    private String opts(String... options) {
-        return "[" + String.join(",", options) + "]";
+    static String discoveryOptionsJson(ObjectMapper mapper, DiscoveryQuestionBank.Question question,
+                                       Function<DiscoveryQuestionBank.Path, Long> careerId) {
+        List<Map<String, Object>> options = question.options().stream().map(option -> {
+            Map<Long, Integer> weights = new LinkedHashMap<>();
+            option.weights().forEach((path, points) -> weights.put(careerId.apply(path), points));
+            Map<String, Object> json = new LinkedHashMap<>();
+            json.put("label", option.label());
+            json.put("weights", weights);
+            return json;
+        }).toList();
+        return writeJson(mapper, options);
     }
 
-    private String escapeJson(String value) {
-        return value == null ? "" : value.replace("\\", "\\\\").replace("\"", "\\\"");
-    }
-
-    private void seedDiscoveryQuestion(String question, int orderIndex, String optionsJson) {
-        discoveryQuestionRepository.save(CareerDiscoveryQuestion.builder()
-                .question(question).orderIndex(orderIndex).optionsJson(optionsJson)
-                .build());
-    }
-
-    /**
-     * Idempotent variant that only inserts the question if no existing question
-     * with the same text is present. Used to backfill new discovery questions
-     * onto databases that already ran the initial (count == 0 gated) seeding.
-     */
-    private void seedDiscoveryQuestionIfMissing(String question, int orderIndex, String optionsJson) {
-        boolean exists = discoveryQuestionRepository.findAllByOrderByOrderIndexAsc().stream()
-                .anyMatch(q -> q.getQuestion().equalsIgnoreCase(question));
-        if (!exists) {
-            seedDiscoveryQuestion(question, orderIndex, optionsJson);
+    private static String writeJson(ObjectMapper mapper, Object value) {
+        try {
+            return mapper.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Could not serialize question options", e);
         }
+    }
+
+    /** Adds the detailed scenario questions from {@link SkillQuestionBank} that are not stored yet. */
+    private void seedDetailedSkillQuestions() {
+        for (SkillQuestionBank.Question question : SkillQuestionBank.questions()) {
+            skillRepository.findByNameIgnoreCase(question.skill()).ifPresent(skill ->
+                    // Order 0 puts these ahead of the older one-line questions of the same difficulty.
+                    seedAssessmentQuestionIfMissing(skill, question.text(), "KNOWLEDGE",
+                            writeJson(objectMapper, question.options().stream()
+                                    .map(o -> Map.of("optionKey", o.key(), "text", o.text()))
+                                    .toList()),
+                            question.correctKey(), question.difficulty(), 0));
+        }
+    }
+
+    /** "Never used it" read the same as the "never tried" choice the skill check now offers. */
+    private void relabelSpringBeginnerRating(Skill spring) {
+        assessmentQuestionRepository.findBySkillId(spring.getId()).stream()
+                .filter(q -> "SELF_REPORTED".equals(q.getType()) && q.getOptionsJson().contains("\"Never used it\""))
+                .forEach(q -> {
+                    q.setOptionsJson(q.getOptionsJson()
+                            .replace("\"Never used it\"", "\"Just starting\"")
+                            .replace("I'm new to Spring Boot", "I've seen some examples"));
+                    assessmentQuestionRepository.save(q);
+                });
     }
 
     private void seedAssessmentQuestion(Skill skill, String question, String type, String optionsJson,
