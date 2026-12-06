@@ -1048,20 +1048,83 @@
   list-style: none;
 }
 
-.extras__list a {
+.extras__track-head {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.extra summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--border);
   color: var(--text-strong);
+  cursor: pointer;
+  list-style: none;
 }
 
-.extras__list a:hover {
+.extra summary::-webkit-details-marker {
+  display: none;
+}
+
+.extra summary > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.extra summary:hover {
   background: var(--brand-soft);
+}
+
+.extra__chevron {
+  flex-shrink: 0;
+  transition: transform var(--fast) var(--ease);
+}
+
+.extra[open] .extra__chevron {
+  transform: rotate(180deg);
+}
+
+.extra__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
 .extras__list small {
   color: var(--text-muted);
+}
+
+/* Course details shared by roadmap stations and the other-path lists. */
+.details {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.details h3 {
+  margin: 0 0 var(--space-1);
+  color: var(--text-muted);
+  font: 700 0.75rem var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.details p {
+  margin: 0;
+}
+
+.roadmap__paths {
+  margin: 0 0 var(--space-5);
 }
 
 /* ───────── Dialog ───────── */

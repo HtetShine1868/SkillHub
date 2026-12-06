@@ -44,7 +44,8 @@ public final class RoadmapPlanner {
         String name = careerName == null ? "" : careerName.toLowerCase(Locale.ROOT);
         Map<String, Set<String>> tracks = new LinkedHashMap<>();
         if (name.contains("full stack") || name.contains("backend")) {
-            tracks.put("Java", Set.of("java", "spring boot"));
+            // The testing course teaches Java APIs, so it belongs to the Java track only.
+            tracks.put("Java", Set.of("java", "spring boot", "software testing"));
             // Full stack developers need JavaScript on every track, so only the server framework is optional.
             tracks.put("JavaScript", name.contains("full stack")
                     ? Set.of("node.js & express")
@@ -56,6 +57,27 @@ public final class RoadmapPlanner {
         }
         return tracks;
     }
+
+    /**
+     * Skills that are normally learned before another one, by lower-case name. This only orders courses
+     * that are already on the path (React after JavaScript); it never adds a course or locks one.
+     */
+    private static final Map<String, Set<String>> FOUNDATIONS = Map.ofEntries(
+            Map.entry("react.js", Set.of("javascript", "css & tailwind")),
+            Map.entry("react native", Set.of("react.js", "javascript")),
+            Map.entry("typescript", Set.of("javascript")),
+            Map.entry("node.js & express", Set.of("javascript")),
+            Map.entry("graphql", Set.of("javascript")),
+            Map.entry("spring boot", Set.of("java")),
+            Map.entry("fastapi", Set.of("python")),
+            Map.entry("machine learning", Set.of("python")),
+            Map.entry("data visualization", Set.of("python")),
+            Map.entry("docker & kubernetes", Set.of("linux & bash")),
+            Map.entry("ansible", Set.of("linux & bash")),
+            Map.entry("terraform", Set.of("aws cloud")),
+            Map.entry("cloud security", Set.of("aws cloud")),
+            Map.entry("ci/cd", Set.of("git & github"))
+    );
 
     public static Plan plan(Input input) {
         Map<Long, CatalogCourse> catalog = new TreeMap<>();
@@ -144,9 +166,14 @@ public final class RoadmapPlanner {
                 pureBackground.add(id);
                 requirement.put(id, ALREADY_HAVE);
             } else {
+                // Explain the course by what it is mainly about: its highest target, then its rarest skill.
                 Optional<Teaches> gap = relevant.stream()
                         .filter(t -> level(input, t.skillId()) < expected(t, needById))
-                        .findFirst();
+                        .min(Comparator
+                                .comparingInt((Teaches t) -> -t.targetLevel())
+                                .thenComparingLong(t -> catalog.values().stream()
+                                        .filter(c -> teaches(c, t.skillId())).count())
+                                .thenComparing(Teaches::skillId));
                 if (gap.isPresent()) {
                     Teaches t = gap.get();
                     requirement.put(id, REQUIRED);
@@ -264,12 +291,19 @@ public final class RoadmapPlanner {
         if (covered) {
             return;
         }
+        // Within one level of the target is close enough: do not add a long course on an unrelated skill
+        // (Machine Learning for a Data Analyst) only to gain that last level.
+        int floor = Math.max(1, level - 1);
         candidates.stream()
                 .filter(c -> !picked.containsKey(c.id()))
                 .min(Comparator
-                        .comparingInt((CatalogCourse c) -> -Math.min(target(c, skillId), level))
+                        .comparingInt((CatalogCourse c) -> {
+                            int reach = Math.min(target(c, skillId), level);
+                            return reach >= floor ? 0 : level - reach;
+                        })
                         .thenComparingLong(c -> c.teaches().stream()
                                 .filter(t -> !careerSkillIds.contains(t.skillId())).count())
+                        .thenComparingInt(c -> -Math.min(target(c, skillId), level))
                         .thenComparingInt(c -> c.teaches().size())
                         .thenComparingInt(c -> difficultyRank(c.difficulty()))
                         .thenComparing(CatalogCourse::id))
@@ -283,18 +317,55 @@ public final class RoadmapPlanner {
                 .thenComparingDouble(id -> -importance(catalog.get(id), needs))
                 .thenComparing(id -> id);
 
+        Map<Long, Set<Long>> learnFirst = new HashMap<>();
+        for (Long id : ids) {
+            learnFirst.put(id, foundationCourses(catalog.get(id), ids, catalog));
+        }
+
         Set<Long> remaining = new TreeSet<>(ids);
         List<Long> ordered = new ArrayList<>();
         while (!remaining.isEmpty()) {
             Long next = remaining.stream()
                     .filter(id -> catalog.get(id).prerequisiteIds().stream().noneMatch(remaining::contains))
+                    .filter(id -> learnFirst.get(id).stream().noneMatch(remaining::contains))
                     .min(preference)
+                    // Foundations are a preference, so drop them before giving up on real prerequisites.
+                    .or(() -> remaining.stream()
+                            .filter(id -> catalog.get(id).prerequisiteIds().stream().noneMatch(remaining::contains))
+                            .min(preference))
                     // A prerequisite cycle in the data must not hang the request.
                     .orElseGet(() -> remaining.stream().min(preference).orElseThrow());
             remaining.remove(next);
             ordered.add(next);
         }
         return ordered;
+    }
+
+    /** Other courses in the set that teach a foundation of something this course teaches. */
+    private static Set<Long> foundationCourses(CatalogCourse course, Set<Long> within, Map<Long, CatalogCourse> catalog) {
+        Map<String, Integer> taught = new HashMap<>();
+        course.teaches().forEach(t -> taught.merge(t.skillName().toLowerCase(Locale.ROOT), t.targetLevel(), Math::max));
+        Set<String> foundations = new HashSet<>();
+        for (String skill : taught.keySet()) {
+            foundations.addAll(FOUNDATIONS.getOrDefault(skill, Set.of()));
+        }
+
+        Set<Long> result = new TreeSet<>();
+        for (Long otherId : within) {
+            CatalogCourse other = catalog.get(otherId);
+            // The other course must be mainly about the foundation (its top skill), and teach it further than
+            // this course does. A mobile course that touches JavaScript on the side is not a JavaScript course.
+            int mainLevel = other.teaches().stream().mapToInt(Teaches::targetLevel).max().orElse(0);
+            boolean teachesFoundation = other.teaches().stream()
+                    .anyMatch(t -> foundations.contains(t.skillName().toLowerCase(Locale.ROOT))
+                            && t.targetLevel() == mainLevel
+                            && t.targetLevel() > taught.getOrDefault(t.skillName().toLowerCase(Locale.ROOT), 0));
+            boolean dependsOnThis = other.prerequisiteIds().contains(course.id());
+            if (!otherId.equals(course.id()) && teachesFoundation && !dependsOnThis) {
+                result.add(otherId);
+            }
+        }
+        return result;
     }
 
     private static boolean isOtherTrack(String track, String selected) {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, ChevronDown, Compass, ListChecks, Lock, RefreshCw, Trophy } from 'lucide-react'
+import { Check, ChevronDown, Compass, GitBranch, ListChecks, Lock, RefreshCw, Trophy } from 'lucide-react'
 import { titleCase } from '../../utils/labels'
 import StateMessage from '../StateMessage'
 
@@ -34,6 +34,32 @@ function ProgressRing({ value }) {
   )
 }
 
+/** What a learner wants to know before starting a course: why it is here, what it covers, what they gain. */
+function CourseDetails({ item, why }) {
+  return (
+    <div className="details">
+      {why && (
+        <section>
+          <h3>Why it is on your roadmap</h3>
+          <p className="station__why">{why}</p>
+        </section>
+      )}
+      <section>
+        <h3>About this course</h3>
+        <p>{item.courseDescription || 'No description has been added for this course yet.'}</p>
+      </section>
+      {item.skills?.length > 0 && (
+        <section>
+          <h3>You will learn</h3>
+          <div className="station__skills">
+            {item.skills.map((skill) => <span key={skill} className="chip">{skill}</span>)}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
 function Station({ item, number, current, open, onToggle }) {
   const status = STATUS[item.status] || STATUS.AVAILABLE
   const state = item.status.toLowerCase()
@@ -51,7 +77,7 @@ function Station({ item, number, current, open, onToggle }) {
           <span className="station__title">
             {current && <span className="chip chip--highlight">You are here</span>}
             <strong>{item.courseTitle}</strong>
-            <small>{meta(item)}</small>
+            <small>{[item.choiceLabel && `${item.choiceLabel} track`, meta(item)].filter(Boolean).join(', ')}</small>
           </span>
           {!current && <span className={`chip ${status.chip}`}>{status.label}</span>}
           <ChevronDown size={18} className="station__chevron" aria-hidden="true" />
@@ -59,11 +85,7 @@ function Station({ item, number, current, open, onToggle }) {
 
         {open && (
           <div className="station__panel" id={panelId}>
-            <p className="station__why">{item.lockedReason || item.reason}</p>
-            {item.courseDescription && <p>{item.courseDescription}</p>}
-            <div className="station__skills">
-              {(item.skills || []).map((skill) => <span key={skill} className="chip">{skill}</span>)}
-            </div>
+            <CourseDetails item={item} why={item.lockedReason || item.reason} />
             {item.status === 'IN_PROGRESS' && (
               <div className="station__progress">
                 <div className="meter"><span style={{ width: `${item.progress}%` }} /></div>
@@ -83,19 +105,38 @@ function Station({ item, number, current, open, onToggle }) {
   )
 }
 
+/** Courses that are not on the required path. Each opens to show what it covers. */
 function CourseList({ items }) {
   return (
     <ul className="extras__list">
       {items.map((item) => (
         <li key={item.courseId}>
-          <Link to={`/courses/${item.courseId}`}>
-            <strong>{item.courseTitle}</strong>
-            <small>{item.reason}</small>
-          </Link>
+          <details className="extra">
+            <summary>
+              <span>
+                <strong>{item.courseTitle}</strong>
+                <small>{meta(item)}</small>
+              </span>
+              <ChevronDown size={18} className="extra__chevron" aria-hidden="true" />
+            </summary>
+            <div className="extra__body">
+              <CourseDetails item={item} why={item.reason} />
+              <Link to={`/courses/${item.courseId}`} className="btn btn--secondary btn--sm">Open course</Link>
+            </div>
+          </details>
         </li>
       ))}
     </ul>
   )
+}
+
+function groupByTrack(items) {
+  const groups = new Map()
+  items.forEach((item) => {
+    const key = item.choiceLabel || 'Other'
+    groups.set(key, [...(groups.get(key) || []), item])
+  })
+  return [...groups.entries()]
 }
 
 export default function RoadmapView({ roadmap, summaries, busy, onSwitchTrack, onRebuild, onCheckSkills, onOpenRoadmap, onNewCareer }) {
@@ -145,6 +186,16 @@ export default function RoadmapView({ roadmap, summaries, busy, onSwitchTrack, o
           </div>
         )}
       </header>
+
+      {roadmap.tracks?.length > 1 && (
+        <p className="notice roadmap__paths">
+          <GitBranch size={18} aria-hidden="true" />
+          <span>
+            This career has {roadmap.tracks.length} ways in: {roadmap.tracks.join(', ')}. You are following{' '}
+            <strong>{roadmap.selectedTrack}</strong>. Switch whenever you like. Courses the paths share stay done.
+          </span>
+        </p>
+      )}
 
       <div className="roadmap__layout">
         <aside className="roadmap__side">
@@ -235,8 +286,25 @@ export default function RoadmapView({ roadmap, summaries, busy, onSwitchTrack, o
 
           {optional.length > 0 && (
             <details className="extras">
-              <summary>Courses on other tracks ({optional.length})</summary>
-              <CourseList items={optional} />
+              <summary>Other paths you could take ({optional.length} {optional.length === 1 ? 'course' : 'courses'})</summary>
+              {groupByTrack(optional).map(([track, list]) => (
+                <div key={track} className="extras__track">
+                  <div className="extras__track-head">
+                    <strong>{track} track</strong>
+                    {roadmap.tracks?.includes(track) && (
+                      <button
+                        type="button"
+                        className="btn btn--secondary btn--sm"
+                        disabled={busy}
+                        onClick={() => onSwitchTrack(track)}
+                      >
+                        Switch to {track}
+                      </button>
+                    )}
+                  </div>
+                  <CourseList items={list} />
+                </div>
+              ))}
             </details>
           )}
         </div>
