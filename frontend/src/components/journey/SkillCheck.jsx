@@ -66,6 +66,17 @@ export default function SkillCheck({ careerId, onExit, onBuild, busy }) {
         onSubmit={submit}
         onExit={onExit}
         submitLabel="See my results"
+        groupLabel="Skill"
+        intro={{
+          heading: `Where are you with ${career.name.toLowerCase()} skills?`,
+          lead: `We will check ${[...new Set(questions.map((q) => q.tag))].length} skills this role relies on, starting with how you rate yourself, then a few short practical questions.`,
+          points: [
+            'Choose “New to me” and we skip that skill’s questions',
+            '“I don’t know yet” is a fine answer, so please do not guess',
+            'The result decides where your roadmap starts, so honest answers help most',
+          ],
+          startLabel: 'Start the check',
+        }}
         busy={saving}
         error={error}
       />

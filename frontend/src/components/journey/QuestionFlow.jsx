@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Clock } from 'lucide-react'
+
+const SECONDS_PER_QUESTION = 12
 
 /**
  * One question at a time. Number keys choose, Enter continues.
- * questions: [{ id, text, tag, options: [{ value, label, description }], skipIf?(answers) }]
+ * questions: [{ id, text, tag, options: [{ value, label, description, muted }], skipIf?(answers) }]
+ * Questions that share a tag form a group ("Part 2 of 4", "Skill 3 of 5").
+ * intro: { heading, lead, points: string[], startLabel } shows a short welcome first.
  */
-export default function QuestionFlow({ title, questions: allQuestions, onSubmit, onExit, submitLabel, busy, error }) {
+export default function QuestionFlow({
+  title, questions: allQuestions, onSubmit, onExit, submitLabel, busy, error, intro, groupLabel = 'Part',
+}) {
+  const [started, setStarted] = useState(!intro)
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState({})
   const headingRef = useRef(null)
@@ -16,6 +23,9 @@ export default function QuestionFlow({ title, questions: allQuestions, onSubmit,
   const selected = answers[question.id]
   const answered = selected !== undefined
   const isLast = index === questions.length - 1
+
+  const groups = [...new Set(questions.map((q) => q.tag).filter(Boolean))]
+  const groupNumber = groups.indexOf(question.tag) + 1
 
   const choose = (value) => setAnswers((previous) => ({ ...previous, [question.id]: value }))
 
@@ -29,14 +39,21 @@ export default function QuestionFlow({ title, questions: allQuestions, onSubmit,
 
   // Move focus to the new question so screen readers announce it.
   useEffect(() => {
-    headingRef.current?.focus({ preventScroll: true })
-  }, [index])
+    if (started) headingRef.current?.focus({ preventScroll: true })
+  }, [index, started])
 
   useEffect(() => {
     const onKey = (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (event.target.closest?.('input, textarea, select, a')) return
       const onOtherButton = event.target.closest?.('button:not([data-option])')
+      if (!started) {
+        if (event.key === 'Enter' && !onOtherButton) {
+          event.preventDefault()
+          setStarted(true)
+        }
+        return
+      }
       if (event.key === 'Enter' && !onOtherButton && answered) {
         event.preventDefault()
         forward()
@@ -49,6 +66,35 @@ export default function QuestionFlow({ title, questions: allQuestions, onSubmit,
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  if (!started) {
+    const minutes = Math.max(1, Math.round((questions.length * SECONDS_PER_QUESTION) / 60))
+    return (
+      <section className="flow flow--intro">
+        <div className="flow__intro card">
+          <h1>{intro.heading}</h1>
+          <p className="flow__lead">{intro.lead}</p>
+          <p className="flow__meta">
+            <Clock size={16} aria-hidden="true" />
+            About {minutes} {minutes === 1 ? 'minute' : 'minutes'} · up to {questions.length} questions
+          </p>
+          <ul className="flow__points">
+            {intro.points.map((point) => (
+              <li key={point}><Check size={16} aria-hidden="true" />{point}</li>
+            ))}
+          </ul>
+          <div className="flow__intro-actions">
+            <button type="button" className="btn btn--ghost" onClick={onExit}>
+              <ArrowLeft size={16} aria-hidden="true" /> Not now
+            </button>
+            <button type="button" className="btn btn--primary btn--lg" onClick={() => setStarted(true)}>
+              {intro.startLabel || 'Start'} <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="flow">
       <header className="flow__header">
@@ -56,7 +102,7 @@ export default function QuestionFlow({ title, questions: allQuestions, onSubmit,
           <ArrowLeft size={16} aria-hidden="true" /> Leave
         </button>
         <span className="flow__title">{title}</span>
-        <span className="flow__count">{index + 1} of {questions.length}</span>
+        <span className="flow__count">{isLast ? 'Last question' : `${index + 1} of ${questions.length}`}</span>
       </header>
 
       <div
@@ -70,13 +116,20 @@ export default function QuestionFlow({ title, questions: allQuestions, onSubmit,
         {questions.map((q, i) => (
           <span
             key={q.id}
-            className={`flow__segment${answers[q.id] !== undefined ? ' is-done' : ''}${i === index ? ' is-here' : ''}`}
+            className={`flow__segment${answers[q.id] !== undefined ? ' is-done' : ''}${i === index ? ' is-here' : ''}${
+              i > 0 && q.tag !== questions[i - 1].tag ? ' is-group-start' : ''
+            }`}
           />
         ))}
       </div>
 
       <div className="flow__question" key={question.id}>
-        {question.tag && <span className="chip chip--brand">{question.tag}</span>}
+        {question.tag && (
+          <p className="flow__group">
+            <span className="chip chip--brand">{question.tag}</span>
+            {groups.length > 1 && <small>{groupLabel} {groupNumber} of {groups.length}</small>}
+          </p>
+        )}
         <h1 ref={headingRef} tabIndex={-1}>{question.text}</h1>
 
         <div className="flow__options" role="radiogroup" aria-label={question.text}>
@@ -89,7 +142,7 @@ export default function QuestionFlow({ title, questions: allQuestions, onSubmit,
                 data-option
                 role="radio"
                 aria-checked={isSelected}
-                className={`flow__option${isSelected ? ' is-selected' : ''}`}
+                className={`flow__option${isSelected ? ' is-selected' : ''}${option.muted ? ' is-muted' : ''}`}
                 onClick={() => choose(option.value)}
               >
                 <kbd>{i + 1}</kbd>

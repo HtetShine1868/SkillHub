@@ -12,7 +12,7 @@ export default function StartView({ hasRoadmap, onDiscover, onBrowse, onOpenRoad
         <button type="button" className="start__choice start__choice--lead" onClick={onDiscover}>
           <Compass size={28} aria-hidden="true" />
           <strong>Help me find a career</strong>
-          <span>Answer questions about how you like to work and see which roles fit. No tech trivia.</span>
+          <span>Answer easy questions about what you enjoy and how you like to work. No tech knowledge needed. About 4 minutes.</span>
           <ArrowRight size={20} className="start__arrow" aria-hidden="true" />
         </button>
         <button type="button" className="start__choice" onClick={onBrowse}>

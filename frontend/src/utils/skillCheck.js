@@ -51,7 +51,7 @@ export function toSkillQuestions(rawQuestions) {
       ...base,
       options: [
         ...shuffle(parsed.map((o) => ({ value: String(o.optionKey), label: o.text })), q.id),
-        { value: DONT_KNOW, label: 'I don’t know yet' },
+        { value: DONT_KNOW, label: 'I don’t know yet', description: 'That is fine, it helps us place you', muted: true },
       ],
       skipIf: selfId === undefined ? undefined : (answers) => answers[selfId] === NEW_TO_ME,
     }]

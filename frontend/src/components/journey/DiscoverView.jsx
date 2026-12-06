@@ -60,6 +60,17 @@ export default function DiscoverView({ onExit, onOpenCareer, onBrowse }) {
         onSubmit={submit}
         onExit={onExit}
         submitLabel="Show my matches"
+        groupLabel="Part"
+        intro={{
+          heading: 'Let’s find roles that suit you',
+          lead: 'These questions are about what you enjoy and how you like to work. Nothing here needs tech knowledge, and there are no wrong answers.',
+          points: [
+            'Pick the answer that feels most like you, not what sounds impressive',
+            'Go with your first instinct',
+            'You can go back and change any answer',
+          ],
+          startLabel: 'Start the quiz',
+        }}
         busy={busy}
         error={error}
       />
@@ -84,7 +95,10 @@ export default function DiscoverView({ onExit, onOpenCareer, onBrowse }) {
             >
               <span className="match__icon" aria-hidden="true">{match.careerIcon}</span>
               <span className="match__body">
-                <strong>{match.careerName}</strong>
+                <strong>
+                  {match.careerName}
+                  {i === 0 && <span className="chip chip--brand match__badge">Best fit</span>}
+                </strong>
                 <small>{match.careerDescription}</small>
                 <span className="meter" aria-hidden="true">
                   <span style={{ width: `${match.matchPercentage}%` }} />
